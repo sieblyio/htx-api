@@ -51,6 +51,25 @@ const htxURLMap = {
   [REST_CLIENT_TYPE_ENUM.futuresAWS]: 'https://api.hbdm.vn', // AWS's CDN
 } as const;
 
+export interface CustomFetchRequestInit {
+  method: string;
+  headers: Record<string, string>;
+  body?: string;
+  signal?: AbortSignal;
+}
+
+export interface CustomFetchResponse {
+  status: number;
+  statusText: string;
+  headers: { forEach(callback: (value: string, key: string) => void): void };
+  text(): Promise<string>;
+}
+
+export type CustomFetch = (
+  url: string,
+  init: CustomFetchRequestInit,
+) => Promise<CustomFetchResponse>;
+
 export interface RestClientOptions {
   /** Your API key */
   apiKey?: string;
@@ -82,6 +101,15 @@ export interface RestClientOptions {
 
   /** Default: true. whether to try and post-process request exceptions (and throw them). */
   parseExceptions?: boolean;
+
+  /**
+   * Optional. When set, REST requests are sent with this fetch-compatible function instead of axios.
+   * Pass `fetch` (the runtime's native fetch) or your own wrapper (e.g. env.fetch on Cloudflare Workers,
+   * a fetcher that adds an AbortSignal or `cache: 'no-store'`). Default: unset (axios).
+   * Axios-only settings (the axios requestOptions/second constructor arg, adapters, agents, interceptors) are not applied in this mode,
+   * except `timeout`, which becomes an AbortSignal when the runtime supports AbortSignal.timeout().
+   */
+  customFetch?: CustomFetch;
 
   customTimestampFn?: () => number;
 

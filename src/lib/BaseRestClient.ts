@@ -9,6 +9,7 @@ import { neverGuard } from './misc-util.js';
 import {
   APIIDMain,
   APIIDMainKey,
+  CustomFetchRequestInit,
   GenericAPIResponse,
   getBaseDomain,
   getRestBaseUrl,
@@ -334,8 +335,24 @@ export abstract class BaseRestClient {
       );
     }
 
-    // Dispatch request
-    return axios(options)
+    // Await outside the response handler so caller-thrown fetch errors stay unchanged.
+    let request: Promise<
+      Pick<AxiosResponse, 'data' | 'status' | 'statusText' | 'headers'>
+    >;
+    if (this.options.customFetch) {
+      const response = await this.requestWithCustomFetch(options);
+      request =
+        response.status >= 200 && response.status < 300
+          ? Promise.resolve(response)
+          : Promise.reject({
+              response,
+              message: `Request failed with status code ${response.status}`,
+            });
+    } else {
+      request = axios(options);
+    }
+
+    return request
       .then((response) => {
         const throwable = {
           method,
@@ -431,6 +448,80 @@ export abstract class BaseRestClient {
           },
         }),
       );
+  }
+
+  private async requestWithCustomFetch(
+    options: AxiosRequestConfig,
+  ): Promise<
+    Pick<AxiosResponse, 'data' | 'status' | 'statusText' | 'headers'>
+  > {
+    const body = options.data;
+    if (
+      body != null &&
+      (ArrayBuffer.isView(body) ||
+        body instanceof ArrayBuffer ||
+        (typeof Blob !== 'undefined' && body instanceof Blob) ||
+        (typeof FormData !== 'undefined' && body instanceof FormData) ||
+        typeof body.pipe === 'function' ||
+        typeof body.getReader === 'function')
+    ) {
+      throw new Error(
+        'customFetch does not support binary/multipart request bodies; use the default axios transport for this endpoint',
+      );
+    }
+
+    const headers: Record<string, string> = {
+      accept: 'application/json, text/plain, */*',
+    };
+    for (const [key, value] of Object.entries(options.headers || {})) {
+      if (value !== undefined && value !== null && value !== false) {
+        headers[key.toLowerCase()] = String(value);
+      }
+    }
+
+    if (headers['content-type']?.includes('multipart/form-data')) {
+      throw new Error(
+        'customFetch does not support binary/multipart request bodies; use the default axios transport for this endpoint',
+      );
+    }
+
+    const init: CustomFetchRequestInit = {
+      method: options.method || 'GET',
+      headers,
+    };
+    if (body !== undefined && body !== null) {
+      init.body = typeof body === 'string' ? body : JSON.stringify(body);
+      if (typeof body === 'object' && !headers['content-type']) {
+        headers['content-type'] = 'application/json';
+      }
+    }
+    if (
+      options.timeout &&
+      typeof AbortSignal !== 'undefined' &&
+      typeof AbortSignal.timeout === 'function'
+    ) {
+      init.signal = AbortSignal.timeout(options.timeout);
+    }
+
+    const fetchFn = this.options.customFetch!;
+    const response = await fetchFn(axios.getUri(options), init);
+    const text = await response.text();
+    let data: unknown = text;
+    try {
+      data = JSON.parse(text);
+    } catch {
+      // Preserve text responses, including an empty body.
+    }
+    const responseHeaders: Record<string, string> = {};
+    response.headers.forEach((value, key) => {
+      responseHeaders[key.toLowerCase()] = value;
+    });
+    return {
+      data,
+      status: response.status,
+      statusText: response.statusText,
+      headers: responseHeaders,
+    };
   }
 
   /**
