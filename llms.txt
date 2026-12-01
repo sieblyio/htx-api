@@ -309,6 +309,195 @@ public getDerivativesRESTClient(
   ): FuturesClient
 
 ================
+File: src/types/websockets/ws-api.ts
+================
+import { WS_KEY_MAP } from '../../lib/websocket/websocket-util.js';
+import {
+  WSAPIDerivativesBatchOrderParams,
+  WSAPIDerivativesBatchPlaceOrderParams,
+  WSAPIDerivativesCancelAllOrdersParams,
+  WSAPIDerivativesCancelOrderParams,
+  WSAPIDerivativesOrderParams,
+  WSAPIDerivativesPlaceOrderParams,
+  WSAPIDerivativesV5CancelAllOrdersParams,
+  WSAPIDerivativesV5CancelOrderParams,
+  WSAPISpotBatchOrderParams,
+  WSAPISpotCancelAllOrdersParams,
+  WSAPISpotCancelOrdersParams,
+  WSAPISpotMarginOrderParams,
+  WSAPISpotOrderParams,
+} from '../request/wsapi.types.js';
+import {
+  WSAPIBaseResponse,
+  WSAPIDerivativesOrderResult,
+  WSAPIDerivativesV5OrderResult,
+  WSAPISpotCancelAllOrdersResult,
+  WSAPISpotCancelOrdersResult,
+  WSAPISpotOrderResult,
+} from '../response/wsapi.types.js';
+⋮----
+export type Exact<T> = T extends object ? T & Record<never, never> : T;
+⋮----
+export interface WsRequestOperation<TWSTopic extends string = string> {
+  op?: string;
+  action?: string;
+  topic?: TWSTopic;
+  ch?: TWSTopic;
+  id?: string | number;
+  cid?: string;
+}
+⋮----
+export interface WSAPIAuthenticationConfirmedFromServer {
+  action?: 'req';
+  op?: 'auth';
+  code?: number;
+  ch?: 'auth';
+  'err-code'?: number;
+  data?: Record<string, unknown>;
+}
+⋮----
+export type WSAPIOperation = (typeof WS_API_Operations)[number];
+⋮----
+export type WSAPISpotOperation =
+  | 'create-order'
+  | 'create-batchorder'
+  | 'create-margin-order'
+  | 'cancelall'
+  | 'cancel';
+⋮----
+export type WSAPILegacyDerivativesOperation =
+  | 'create_order'
+  | 'create_cross_order'
+  | 'create_batchorder'
+  | 'create_cross_batchorder'
+  | 'cancel'
+  | 'cross_cancel'
+  | 'cancelall'
+  | 'cross_cancelall';
+⋮----
+export type WSAPIDerivativesV5Operation =
+  | 'place_order'
+  | 'place_batch_orders'
+  | 'cancel_order'
+  | 'cancel_batch_orders'
+  | 'cancel_all_orders';
+⋮----
+export type WSAPIDerivativesOperation =
+  | WSAPILegacyDerivativesOperation
+  | WSAPIDerivativesV5Operation;
+⋮----
+export interface WSAPIWsKeyTopicMap {
+  [WS_KEY_MAP.spotTrade]: WSAPISpotOperation;
+  [WS_KEY_MAP.linearSwapTrade]: WSAPIDerivativesOperation;
+  [WS_KEY_MAP.coinDeliveryTrade]: WSAPILegacyDerivativesOperation;
+  [WS_KEY_MAP.coinSwapTrade]: WSAPILegacyDerivativesOperation;
+}
+⋮----
+export type WSAPIWsKey = keyof WSAPIWsKeyTopicMap;
+⋮----
+export interface HTXSpotWSAPIRequest<
+  TOperation extends WSAPISpotOperation = WSAPISpotOperation,
+  TParams = unknown,
+> {
+  cid: string;
+  ch: TOperation;
+  params?: TParams;
+}
+⋮----
+export interface HTXDerivativesWSAPIRequest<
+  TOperation extends WSAPIDerivativesOperation = WSAPIDerivativesOperation,
+  TParams = unknown,
+> {
+  op: TOperation;
+  cid: string;
+  data?: TParams;
+}
+⋮----
+export type HTXWSAPIRequest = HTXSpotWSAPIRequest | HTXDerivativesWSAPIRequest;
+⋮----
+export type WSAPIResponse<
+  TData = unknown,
+  TOperation extends string = string,
+> = WSAPIBaseResponse<TData, TOperation>;
+⋮----
+export interface WSAPITopicRequestParamMap {
+  'create-order': WSAPISpotOrderParams;
+  'create-batchorder': WSAPISpotBatchOrderParams;
+  'create-margin-order': WSAPISpotMarginOrderParams;
+  cancelall:
+    | WSAPISpotCancelAllOrdersParams
+    | WSAPIDerivativesCancelAllOrdersParams;
+  cancel: WSAPISpotCancelOrdersParams | WSAPIDerivativesCancelOrderParams;
+
+  create_order: WSAPIDerivativesOrderParams;
+  create_cross_order: WSAPIDerivativesOrderParams;
+  create_batchorder: WSAPIDerivativesBatchOrderParams;
+  create_cross_batchorder: WSAPIDerivativesBatchOrderParams;
+  cross_cancel: WSAPIDerivativesCancelOrderParams;
+  cross_cancelall: WSAPIDerivativesCancelAllOrdersParams;
+
+  place_order: WSAPIDerivativesPlaceOrderParams;
+  place_batch_orders: WSAPIDerivativesBatchPlaceOrderParams;
+  cancel_order: WSAPIDerivativesV5CancelOrderParams;
+  cancel_batch_orders: WSAPIDerivativesV5CancelOrderParams[];
+  cancel_all_orders: WSAPIDerivativesV5CancelAllOrdersParams;
+}
+⋮----
+export interface WSAPITopicResponseMap {
+  'create-order': WSAPIResponse<string | WSAPISpotOrderResult, 'create-order'>;
+  'create-batchorder': WSAPIResponse<
+    WSAPISpotOrderResult[],
+    'create-batchorder'
+  >;
+  'create-margin-order': WSAPIResponse<
+    WSAPISpotOrderResult,
+    'create-margin-order'
+  >;
+  cancelall: WSAPIResponse<
+    WSAPISpotCancelAllOrdersResult | WSAPIDerivativesOrderResult,
+    'cancelall'
+  >;
+  cancel: WSAPIResponse<
+    WSAPISpotCancelOrdersResult | WSAPIDerivativesOrderResult,
+    'cancel'
+  >;
+
+  create_order: WSAPIResponse<WSAPIDerivativesOrderResult, 'create_order'>;
+  create_cross_order: WSAPIResponse<
+    WSAPIDerivativesOrderResult,
+    'create_cross_order'
+  >;
+  create_batchorder: WSAPIResponse<
+    WSAPIDerivativesOrderResult[],
+    'create_batchorder'
+  >;
+  create_cross_batchorder: WSAPIResponse<
+    WSAPIDerivativesOrderResult[],
+    'create_cross_batchorder'
+  >;
+  cross_cancel: WSAPIResponse<WSAPIDerivativesOrderResult, 'cross_cancel'>;
+  cross_cancelall: WSAPIResponse<
+    WSAPIDerivativesOrderResult,
+    'cross_cancelall'
+  >;
+
+  place_order: WSAPIResponse<WSAPIDerivativesV5OrderResult, 'place_order'>;
+  place_batch_orders: WSAPIResponse<
+    WSAPIDerivativesV5OrderResult[],
+    'place_batch_orders'
+  >;
+  cancel_order: WSAPIResponse<WSAPIDerivativesV5OrderResult, 'cancel_order'>;
+  cancel_batch_orders: WSAPIResponse<
+    WSAPIDerivativesV5OrderResult[],
+    'cancel_batch_orders'
+  >;
+  cancel_all_orders: WSAPIResponse<
+    WSAPIDerivativesV5OrderResult,
+    'cancel_all_orders'
+  >;
+}
+
+================
 File: .prettierrc
 ================
 {
@@ -732,6 +921,24 @@ export function configureHttpsKeepAlive(
 ): void
 
 ================
+File: src/lib/misc-util.ts
+================
+export function neverGuard(x: never, msg: string): Error
+⋮----
+export function isObjectLike(value: unknown): value is Record<string, unknown>
+⋮----
+export function omitKeys(
+  source: Record<string, unknown>,
+  keysToOmit: string[],
+): Record<string, unknown>
+⋮----
+export function isRecord(value: unknown): value is Record<string, unknown>
+⋮----
+export function removeInternalParamFields<TParams>(params: TParams): TParams
+⋮----
+export function getStringOrUndefined(value: unknown): string | undefined
+
+================
 File: src/lib/webCryptoAPI.ts
 ================
 import { neverGuard } from './misc-util.js';
@@ -1013,195 +1220,6 @@ export interface WSAPIDerivativesOrderResult {
 export interface WSAPIDerivativesV5OrderResult {
   order_id?: string;
   client_order_id?: string;
-}
-
-================
-File: src/types/websockets/ws-api.ts
-================
-import { WS_KEY_MAP } from '../../lib/websocket/websocket-util.js';
-import {
-  WSAPIDerivativesBatchOrderParams,
-  WSAPIDerivativesBatchPlaceOrderParams,
-  WSAPIDerivativesCancelAllOrdersParams,
-  WSAPIDerivativesCancelOrderParams,
-  WSAPIDerivativesOrderParams,
-  WSAPIDerivativesPlaceOrderParams,
-  WSAPIDerivativesV5CancelAllOrdersParams,
-  WSAPIDerivativesV5CancelOrderParams,
-  WSAPISpotBatchOrderParams,
-  WSAPISpotCancelAllOrdersParams,
-  WSAPISpotCancelOrdersParams,
-  WSAPISpotMarginOrderParams,
-  WSAPISpotOrderParams,
-} from '../request/wsapi.types.js';
-import {
-  WSAPIBaseResponse,
-  WSAPIDerivativesOrderResult,
-  WSAPIDerivativesV5OrderResult,
-  WSAPISpotCancelAllOrdersResult,
-  WSAPISpotCancelOrdersResult,
-  WSAPISpotOrderResult,
-} from '../response/wsapi.types.js';
-⋮----
-export type Exact<T> = T extends object ? T & Record<never, never> : T;
-⋮----
-export interface WsRequestOperation<TWSTopic extends string = string> {
-  op?: string;
-  action?: string;
-  topic?: TWSTopic;
-  ch?: TWSTopic;
-  id?: string | number;
-  cid?: string;
-}
-⋮----
-export interface WSAPIAuthenticationConfirmedFromServer {
-  action?: 'req';
-  op?: 'auth';
-  code?: number;
-  ch?: 'auth';
-  'err-code'?: number;
-  data?: Record<string, unknown>;
-}
-⋮----
-export type WSAPIOperation = (typeof WS_API_Operations)[number];
-⋮----
-export type WSAPISpotOperation =
-  | 'create-order'
-  | 'create-batchorder'
-  | 'create-margin-order'
-  | 'cancelall'
-  | 'cancel';
-⋮----
-export type WSAPILegacyDerivativesOperation =
-  | 'create_order'
-  | 'create_cross_order'
-  | 'create_batchorder'
-  | 'create_cross_batchorder'
-  | 'cancel'
-  | 'cross_cancel'
-  | 'cancelall'
-  | 'cross_cancelall';
-⋮----
-export type WSAPIDerivativesV5Operation =
-  | 'place_order'
-  | 'place_batch_orders'
-  | 'cancel_order'
-  | 'cancel_batch_orders'
-  | 'cancel_all_orders';
-⋮----
-export type WSAPIDerivativesOperation =
-  | WSAPILegacyDerivativesOperation
-  | WSAPIDerivativesV5Operation;
-⋮----
-export interface WSAPIWsKeyTopicMap {
-  [WS_KEY_MAP.spotTrade]: WSAPISpotOperation;
-  [WS_KEY_MAP.linearSwapTrade]: WSAPIDerivativesOperation;
-  [WS_KEY_MAP.coinDeliveryTrade]: WSAPILegacyDerivativesOperation;
-  [WS_KEY_MAP.coinSwapTrade]: WSAPILegacyDerivativesOperation;
-}
-⋮----
-export type WSAPIWsKey = keyof WSAPIWsKeyTopicMap;
-⋮----
-export interface HTXSpotWSAPIRequest<
-  TOperation extends WSAPISpotOperation = WSAPISpotOperation,
-  TParams = unknown,
-> {
-  cid: string;
-  ch: TOperation;
-  params?: TParams;
-}
-⋮----
-export interface HTXDerivativesWSAPIRequest<
-  TOperation extends WSAPIDerivativesOperation = WSAPIDerivativesOperation,
-  TParams = unknown,
-> {
-  op: TOperation;
-  cid: string;
-  data?: TParams;
-}
-⋮----
-export type HTXWSAPIRequest = HTXSpotWSAPIRequest | HTXDerivativesWSAPIRequest;
-⋮----
-export type WSAPIResponse<
-  TData = unknown,
-  TOperation extends string = string,
-> = WSAPIBaseResponse<TData, TOperation>;
-⋮----
-export interface WSAPITopicRequestParamMap {
-  'create-order': WSAPISpotOrderParams;
-  'create-batchorder': WSAPISpotBatchOrderParams;
-  'create-margin-order': WSAPISpotMarginOrderParams;
-  cancelall:
-    | WSAPISpotCancelAllOrdersParams
-    | WSAPIDerivativesCancelAllOrdersParams;
-  cancel: WSAPISpotCancelOrdersParams | WSAPIDerivativesCancelOrderParams;
-
-  create_order: WSAPIDerivativesOrderParams;
-  create_cross_order: WSAPIDerivativesOrderParams;
-  create_batchorder: WSAPIDerivativesBatchOrderParams;
-  create_cross_batchorder: WSAPIDerivativesBatchOrderParams;
-  cross_cancel: WSAPIDerivativesCancelOrderParams;
-  cross_cancelall: WSAPIDerivativesCancelAllOrdersParams;
-
-  place_order: WSAPIDerivativesPlaceOrderParams;
-  place_batch_orders: WSAPIDerivativesBatchPlaceOrderParams;
-  cancel_order: WSAPIDerivativesV5CancelOrderParams;
-  cancel_batch_orders: WSAPIDerivativesV5CancelOrderParams[];
-  cancel_all_orders: WSAPIDerivativesV5CancelAllOrdersParams;
-}
-⋮----
-export interface WSAPITopicResponseMap {
-  'create-order': WSAPIResponse<string | WSAPISpotOrderResult, 'create-order'>;
-  'create-batchorder': WSAPIResponse<
-    WSAPISpotOrderResult[],
-    'create-batchorder'
-  >;
-  'create-margin-order': WSAPIResponse<
-    WSAPISpotOrderResult,
-    'create-margin-order'
-  >;
-  cancelall: WSAPIResponse<
-    WSAPISpotCancelAllOrdersResult | WSAPIDerivativesOrderResult,
-    'cancelall'
-  >;
-  cancel: WSAPIResponse<
-    WSAPISpotCancelOrdersResult | WSAPIDerivativesOrderResult,
-    'cancel'
-  >;
-
-  create_order: WSAPIResponse<WSAPIDerivativesOrderResult, 'create_order'>;
-  create_cross_order: WSAPIResponse<
-    WSAPIDerivativesOrderResult,
-    'create_cross_order'
-  >;
-  create_batchorder: WSAPIResponse<
-    WSAPIDerivativesOrderResult[],
-    'create_batchorder'
-  >;
-  create_cross_batchorder: WSAPIResponse<
-    WSAPIDerivativesOrderResult[],
-    'create_cross_batchorder'
-  >;
-  cross_cancel: WSAPIResponse<WSAPIDerivativesOrderResult, 'cross_cancel'>;
-  cross_cancelall: WSAPIResponse<
-    WSAPIDerivativesOrderResult,
-    'cross_cancelall'
-  >;
-
-  place_order: WSAPIResponse<WSAPIDerivativesV5OrderResult, 'place_order'>;
-  place_batch_orders: WSAPIResponse<
-    WSAPIDerivativesV5OrderResult[],
-    'place_batch_orders'
-  >;
-  cancel_order: WSAPIResponse<WSAPIDerivativesV5OrderResult, 'cancel_order'>;
-  cancel_batch_orders: WSAPIResponse<
-    WSAPIDerivativesV5OrderResult[],
-    'cancel_batch_orders'
-  >;
-  cancel_all_orders: WSAPIResponse<
-    WSAPIDerivativesV5OrderResult,
-    'cancel_all_orders'
-  >;
 }
 
 ================
@@ -3402,6 +3420,51 @@ async function getMultiAssetOpenOrders()
 // getMultiAssetOpenOrders();
 
 ================
+File: examples/Derivatives/WebSockets/privateWs.ts
+================
+import { WebsocketClient, WS_KEY_MAP } from '../../../src/index.js';
+⋮----
+// Install from npm in your own project:
+// import { WebsocketClient, WS_KEY_MAP } from '@siebly/htx-api';
+⋮----
+async function start()
+⋮----
+// customLogger,// optional: inject custom logger to control logging behavior (e.g. filter out verbose logs, log to file instead of console, etc.)
+⋮----
+/**
+   * V5 unified private websocket (use this if your account was upgraded to V5):
+   * wss://api.hbdm.vn/ws/v5/notification
+   *
+   * account needs no extra params.
+   * trade and positions require contract_code (use '*' for all contracts).
+   */
+⋮----
+/**
+   * Legacy USDT-margined linear swap private websocket:
+   * wss://api.hbdm.vn/linear-swap-notification
+   *
+   * Only works for accounts that have NOT migrated to V5 yet.
+   */
+// client.subscribe(
+//   [
+//     'orders.btc-usdt',
+//     'orders_cross.btc-usdt',
+//     'accounts.btc-usdt',
+//     'accounts_cross.USDT',
+//     'positions.btc-usdt',
+//     'positions_cross.btc-usdt',
+//     'matchOrders.btc-usdt',
+//     'matchOrders_cross.btc-usdt',
+//   ],
+//   WS_KEY_MAP.linearSwapPrivate,
+// );
+⋮----
+/**
+   * Coin-margined perpetual swap private websocket:
+   * wss://api.hbdm.vn/swap-notification by default.
+   */
+
+================
 File: examples/Derivatives/WebSockets/wsAPI.RAW.ts
 ================
 // Raw low-level WS API example using WebsocketClient.sendWSAPIRequest().
@@ -3678,24 +3741,6 @@ export interface WsStoredState<TWSTopicSubscribeEvent extends string | object> {
 /** To reauthenticate on the WS API, which channel do we send to? */
 
 ================
-File: src/lib/misc-util.ts
-================
-export function neverGuard(x: never, msg: string): Error
-⋮----
-export function isObjectLike(value: unknown): value is Record<string, unknown>
-⋮----
-export function omitKeys(
-  source: Record<string, unknown>,
-  keysToOmit: string[],
-): Record<string, unknown>
-⋮----
-export function isRecord(value: unknown): value is Record<string, unknown>
-⋮----
-export function removeInternalParamFields<TParams>(params: TParams): TParams
-⋮----
-export function getStringOrUndefined(value: unknown): string | undefined
-
-================
 File: src/types/response/shared.types.ts
 ================
 import { RestClientOptions } from '../../lib/requestUtils.js';
@@ -3749,6 +3794,163 @@ export type SpotAPIResponse<TData> =
 ⋮----
 export type OrderIdProperty = 'client-order-id';
 export type SpotOrderIdProperty = OrderIdProperty | 'clientOrderId';
+
+================
+File: src/types/websockets/ws-general.ts
+================
+import { AxiosRequestConfig } from 'axios';
+⋮----
+import { RestClientOptions } from '../../lib/requestUtils.js';
+import { HtxWSNetwork } from '../../lib/websocket/websocket-util.js';
+import { WSConnectionOptions } from './ws-portable.js';
+⋮----
+/** General configuration for the WebsocketClient */
+export interface WSClientConfigurableOptions {
+  /** Your API key */
+  apiKey?: string;
+
+  /** Your API secret */
+  apiSecret?: string;
+
+  /** Define a recv window when preparing a private websocket signature. This is in milliseconds, so 5000 == 5 seconds. */
+  recvWindow?: number;
+
+  /**
+   * How often to check if the connection is alive.
+   * Futures public WS closes a connection that has had no ping for 25s, without notice. Keep this under 25s. The SDK default is 10s.
+   */
+  pingInterval?: number;
+
+  /** How long to wait for a pong (heartbeat reply) before assuming the connection is dead */
+  pongTimeout?: number;
+
+  /** Delay in milliseconds before respawning the connection */
+  reconnectTimeout?: number;
+
+  restOptions?: RestClientOptions;
+  requestOptions?: AxiosRequestConfig;
+
+  wsOptions?: WSConnectionOptions;
+
+  wsUrl?: string;
+
+  /**
+   * Switch between the AWS and Standard WebSocket domains. The AWS domain has better connectivity from certain regions. If you have trouble maintaining a stable connection, try switching the domain.
+   *
+   * AWS is used by default. If this field isn't set, but you're setting the baseUrlKey in the embedded restOptions, the WS domain will automatically switch to match the REST domain.
+   */
+  wsEnvironment?: HtxWSNetwork;
+
+  /**
+   * Allows you to provide a custom "signMessage" function, e.g. to use node's much faster createHmac method
+   *
+   * Look in the examples folder for a demonstration on using node's createHmac instead.
+   */
+  customSignMessageFn?: (message: string, secret: string) => Promise<string>;
+
+  /**
+   * If you authenticated the WS API before, automatically try to re-authenticate the WS API if you're disconnected/reconnected for any reason.
+   */
+  reauthWSAPIOnReconnect?: boolean;
+
+  /**
+   * Whether to use native WebSocket ping/pong frames for heartbeats.
+   */
+  useNativeHeartbeats?: boolean;
+}
+⋮----
+/** Your API key */
+⋮----
+/** Your API secret */
+⋮----
+/** Define a recv window when preparing a private websocket signature. This is in milliseconds, so 5000 == 5 seconds. */
+⋮----
+/**
+   * How often to check if the connection is alive.
+   * Futures public WS closes a connection that has had no ping for 25s, without notice. Keep this under 25s. The SDK default is 10s.
+   */
+⋮----
+/** How long to wait for a pong (heartbeat reply) before assuming the connection is dead */
+⋮----
+/** Delay in milliseconds before respawning the connection */
+⋮----
+/**
+   * Switch between the AWS and Standard WebSocket domains. The AWS domain has better connectivity from certain regions. If you have trouble maintaining a stable connection, try switching the domain.
+   *
+   * AWS is used by default. If this field isn't set, but you're setting the baseUrlKey in the embedded restOptions, the WS domain will automatically switch to match the REST domain.
+   */
+⋮----
+/**
+   * Allows you to provide a custom "signMessage" function, e.g. to use node's much faster createHmac method
+   *
+   * Look in the examples folder for a demonstration on using node's createHmac instead.
+   */
+⋮----
+/**
+   * If you authenticated the WS API before, automatically try to re-authenticate the WS API if you're disconnected/reconnected for any reason.
+   */
+⋮----
+/**
+   * Whether to use native WebSocket ping/pong frames for heartbeats.
+   */
+⋮----
+/**
+ * WS configuration that's always defined, regardless of user configuration
+ * (usually comes from defaults if there's no user-provided values)
+ */
+export interface WebsocketClientOptions extends WSClientConfigurableOptions {
+  pingInterval: number;
+  pongTimeout: number;
+  reconnectTimeout: number;
+  recvWindow: number;
+
+  /**
+   * If true, require a "receipt" that the connection is ready for use (e.g. a specific event type)
+   */
+  requireConnectionReadyConfirmation: boolean;
+  authPrivateConnectionsOnConnect: boolean;
+  authPrivateRequests: boolean;
+  reauthWSAPIOnReconnect: boolean;
+
+  /**
+   * Whether to use native WebSocket ping/pong frames for heartbeats
+   */
+  useNativeHeartbeats: boolean;
+}
+⋮----
+/**
+   * If true, require a "receipt" that the connection is ready for use (e.g. a specific event type)
+   */
+⋮----
+/**
+   * Whether to use native WebSocket ping/pong frames for heartbeats
+   */
+⋮----
+export type WsMarket = 'spot' | 'futures';
+⋮----
+export type WsEventInternalSrc = 'event' | 'function' | 'frame';
+⋮----
+export interface WsSpotAuthParams {
+  authType: 'api';
+  accessKey: string;
+  signatureMethod: 'HmacSHA256' | 'Ed25519';
+  signatureVersion: '2.1';
+  timestamp: string;
+  signature: string;
+}
+⋮----
+export interface WsDerivativesAuthParams {
+  op: 'auth';
+  type: 'api';
+  AccessKeyId: string;
+  SignatureMethod: 'HmacSHA256' | 'Ed25519';
+  SignatureVersion: '2';
+  Timestamp: string;
+  Signature: string;
+}
+⋮----
+/** Vague structure for JSON-parsed incoming msg */
+export type ParsedWsMessage = Record<string, unknown>;
 
 ================
 File: src/WebsocketAPIClient.ts
@@ -4184,51 +4386,6 @@ async function submitCoinMPerpLightningCloseOrder()
 // submitCoinMPerpLightningCloseOrder();
 
 ================
-File: examples/Derivatives/WebSockets/privateWs.ts
-================
-import { WebsocketClient, WS_KEY_MAP } from '../../../src/index.js';
-⋮----
-// Install from npm in your own project:
-// import { WebsocketClient, WS_KEY_MAP } from '@siebly/htx-api';
-⋮----
-async function start()
-⋮----
-// customLogger,// optional: inject custom logger to control logging behavior (e.g. filter out verbose logs, log to file instead of console, etc.)
-⋮----
-/**
-   * V5 unified private websocket (use this if your account was upgraded to V5):
-   * wss://api.hbdm.vn/ws/v5/notification
-   *
-   * account needs no extra params.
-   * trade and positions require contract_code (use '*' for all contracts).
-   */
-⋮----
-/**
-   * Legacy USDT-margined linear swap private websocket:
-   * wss://api.hbdm.vn/linear-swap-notification
-   *
-   * Only works for accounts that have NOT migrated to V5 yet.
-   */
-// client.subscribe(
-//   [
-//     'orders.btc-usdt',
-//     'orders_cross.btc-usdt',
-//     'accounts.btc-usdt',
-//     'accounts_cross.USDT',
-//     'positions.btc-usdt',
-//     'positions_cross.btc-usdt',
-//     'matchOrders.btc-usdt',
-//     'matchOrders_cross.btc-usdt',
-//   ],
-//   WS_KEY_MAP.linearSwapPrivate,
-// );
-⋮----
-/**
-   * Coin-margined perpetual swap private websocket:
-   * wss://api.hbdm.vn/swap-notification by default.
-   */
-
-================
 File: examples/Derivatives/WebSockets/wsAPI.ts
 ================
 /* eslint-disable @typescript-eslint/no-unused-vars */
@@ -4329,6 +4486,737 @@ async function start()
    * Optional: connect/authenticate before the first request.
    */
 // await client.connectWSAPI(WS_KEY_MAP.spotTrade);
+
+================
+File: src/lib/BaseWSClient.ts
+================
+import WebSocketImplementation from 'isomorphic-ws';
+⋮----
+import {
+  isMessageEvent,
+  MessageEventLike,
+} from '../types/websockets/ws-events.js';
+import {
+  WebsocketClientOptions,
+  WSClientConfigurableOptions,
+  WsEventInternalSrc,
+} from '../types/websockets/ws-general.js';
+import {
+  EventListener,
+  WebSocketLike,
+  WSConnectionOptions,
+} from '../types/websockets/ws-portable.js';
+import { WSTopic } from '../types/websockets/ws-subscriptions.js';
+import { EventEmitter } from './event-emitter.js';
+import { isObjectLike } from './misc-util.js';
+import { checkWebCryptoAPISupported } from './webCryptoAPI.js';
+import { DefaultLogger } from './websocket/logger.js';
+import {
+  decompressMessageEvent,
+  isBufferMessageEvent,
+  safeTerminateWs,
+  WSOperation,
+  WSTopicRequest,
+  WSTopicRequestOrStringTopic,
+} from './websocket/websocket-util.js';
+import { WsStore } from './websocket/WsStore.js';
+import {
+  DeferredPromise,
+  WSConnectedResult,
+  WsConnectionStateEnum,
+} from './websocket/WsStore.types.js';
+⋮----
+interface WebSocketConstructor {
+  new (
+    url: string,
+    protocols?: string | string[],
+    options?: Omit<WSConnectionOptions, 'protocols'>,
+  ): WebSocketLike;
+}
+⋮----
+function isNativeBrowserWebSocket(ws: WebSocketLike): boolean
+⋮----
+type UseTheExceptionEventInstead = never;
+type WSClientEventPayload<WsKey extends string> = Record<string, unknown> & {
+  wsKey: WsKey;
+};
+⋮----
+type WSClientEventPayloadOrArray<WsKey extends string> =
+  | WSClientEventPayload<WsKey>
+  | WSClientEventPayload<WsKey>[];
+⋮----
+interface WSClientEventMap<WsKey extends string> {
+  /** Connection opened. If this connection was previously opened and reconnected, expect the reconnected event instead */
+  open: (evt: {
+    wsKey: WsKey;
+    event: unknown;
+    wsUrl: string;
+    ws: WebSocketLike;
+  }) => void;
+
+  /** Reconnecting a dropped connection */
+  reconnecting: (evt: { wsKey: WsKey; event: unknown }) => void;
+
+  /** Successfully reconnected a connection that dropped */
+  reconnected: (evt: {
+    wsKey: WsKey;
+    event: unknown;
+    wsUrl: string;
+    ws: WebSocketLike;
+  }) => void;
+
+  /** Connection closed */
+  close: (evt: { wsKey: WsKey; event: unknown }) => void;
+
+  /** Received reply to websocket command (e.g. after subscribing to topics) */
+  response: (response: WSClientEventPayloadOrArray<WsKey>) => void;
+
+  /** Received data for topic */
+  message: (response: WSClientEventPayloadOrArray<WsKey>) => void;
+
+  /** Exception from ws client OR custom listeners (e.g. if you throw inside your event handler) */
+  exception: (response: WSClientEventPayloadOrArray<WsKey>) => void;
+
+  /**
+   * See for more information: https://github.com/tiagosiebler/bybit-api/issues/413
+   * @deprecated Use the 'exception' event instead. The 'error' event had the unintended consequence of throwing an unhandled promise rejection.
+   */
+  error: UseTheExceptionEventInstead;
+
+  /** Confirmation that a connection successfully authenticated */
+  authenticated: (event: WSClientEventPayload<WsKey>) => void;
+}
+⋮----
+/** Connection opened. If this connection was previously opened and reconnected, expect the reconnected event instead */
+⋮----
+/** Reconnecting a dropped connection */
+⋮----
+/** Successfully reconnected a connection that dropped */
+⋮----
+/** Connection closed */
+⋮----
+/** Received reply to websocket command (e.g. after subscribing to topics) */
+⋮----
+/** Received data for topic */
+⋮----
+/** Exception from ws client OR custom listeners (e.g. if you throw inside your event handler) */
+⋮----
+/**
+   * See for more information: https://github.com/tiagosiebler/bybit-api/issues/413
+   * @deprecated Use the 'exception' event instead. The 'error' event had the unintended consequence of throwing an unhandled promise rejection.
+   */
+⋮----
+/** Confirmation that a connection successfully authenticated */
+⋮----
+export interface EmittableEvent<
+  TEventType extends keyof WSClientEventMap<string> =
+    keyof WSClientEventMap<string>,
+> {
+  eventType:
+    | TEventType
+    | 'pong'
+    | 'connectionReady' // tied to "requireConnectionReadyConfirmation";
+    | 'connectionReadyForAuth'; // tied to specific events we need to wait for, before we can begin post-connect auth
+  event: Parameters<WSClientEventMap<string>[TEventType]>[0];
+  isWSAPIResponse?: boolean;
+}
+⋮----
+| 'connectionReady' // tied to "requireConnectionReadyConfirmation";
+| 'connectionReadyForAuth'; // tied to specific events we need to wait for, before we can begin post-connect auth
+⋮----
+// Type safety for on and emit handlers: https://stackoverflow.com/a/61609010/880837
+export interface BaseWebsocketClient<
+  TWSKey extends string,
+  TWSRequestEvent extends object,
+> {
+  /** @internal preserves the request-event generic on the merged class type. */
+  readonly __requestEventType?: TWSRequestEvent;
+
+  on<U extends keyof WSClientEventMap<TWSKey>>(
+    event: U,
+    listener: WSClientEventMap<TWSKey>[U],
+  ): this;
+
+  addListener<U extends keyof WSClientEventMap<TWSKey>>(
+    event: U,
+    listener: WSClientEventMap<TWSKey>[U],
+  ): this;
+
+  once<U extends keyof WSClientEventMap<TWSKey>>(
+    event: U,
+    listener: WSClientEventMap<TWSKey>[U],
+  ): this;
+
+  prependListener<U extends keyof WSClientEventMap<TWSKey>>(
+    event: U,
+    listener: WSClientEventMap<TWSKey>[U],
+  ): this;
+
+  prependOnceListener<U extends keyof WSClientEventMap<TWSKey>>(
+    event: U,
+    listener: WSClientEventMap<TWSKey>[U],
+  ): this;
+
+  off<U extends keyof WSClientEventMap<TWSKey>>(
+    event: U,
+    listener: WSClientEventMap<TWSKey>[U],
+  ): this;
+
+  removeListener<U extends keyof WSClientEventMap<TWSKey>>(
+    event: U,
+    listener: WSClientEventMap<TWSKey>[U],
+  ): this;
+
+  removeAllListeners(event?: keyof WSClientEventMap<TWSKey>): this;
+
+  listeners(event: keyof WSClientEventMap<TWSKey>): EventListener[];
+
+  listenerCount(
+    event: keyof WSClientEventMap<TWSKey>,
+    listener?: WSClientEventMap<TWSKey>[keyof WSClientEventMap<TWSKey>],
+  ): number;
+
+  emit<U extends keyof WSClientEventMap<TWSKey>>(
+    event: U,
+    ...args: Parameters<WSClientEventMap<TWSKey>[U]>
+  ): boolean;
+}
+⋮----
+/** @internal preserves the request-event generic on the merged class type. */
+⋮----
+on<U extends keyof WSClientEventMap<TWSKey>>(
+    event: U,
+    listener: WSClientEventMap<TWSKey>[U],
+  ): this;
+⋮----
+addListener<U extends keyof WSClientEventMap<TWSKey>>(
+    event: U,
+    listener: WSClientEventMap<TWSKey>[U],
+  ): this;
+⋮----
+once<U extends keyof WSClientEventMap<TWSKey>>(
+    event: U,
+    listener: WSClientEventMap<TWSKey>[U],
+  ): this;
+⋮----
+prependListener<U extends keyof WSClientEventMap<TWSKey>>(
+    event: U,
+    listener: WSClientEventMap<TWSKey>[U],
+  ): this;
+⋮----
+prependOnceListener<U extends keyof WSClientEventMap<TWSKey>>(
+    event: U,
+    listener: WSClientEventMap<TWSKey>[U],
+  ): this;
+⋮----
+off<U extends keyof WSClientEventMap<TWSKey>>(
+    event: U,
+    listener: WSClientEventMap<TWSKey>[U],
+  ): this;
+⋮----
+removeListener<U extends keyof WSClientEventMap<TWSKey>>(
+    event: U,
+    listener: WSClientEventMap<TWSKey>[U],
+  ): this;
+⋮----
+removeAllListeners(event?: keyof WSClientEventMap<TWSKey>): this;
+⋮----
+listeners(event: keyof WSClientEventMap<TWSKey>): EventListener[];
+⋮----
+listenerCount(
+    event: keyof WSClientEventMap<TWSKey>,
+    listener?: WSClientEventMap<TWSKey>[keyof WSClientEventMap<TWSKey>],
+  ): number;
+⋮----
+emit<U extends keyof WSClientEventMap<TWSKey>>(
+    event: U,
+    ...args: Parameters<WSClientEventMap<TWSKey>[U]>
+  ): boolean;
+⋮----
+/**
+ * A midflight WS request event (e.g. subscribe to these topics).
+ *
+ * - requestKey: unique identifier for this request, if available. Can be anything as a string.
+ * - requestEvent: the raw request, as an object, that will be sent on the ws connection. This may contain multiple topics/requests in one object, if the exchange supports it.
+ */
+export interface MidflightWsRequestEvent<TEvent = object> {
+  requestKey: string | number;
+  requestEvent: TEvent;
+}
+⋮----
+/**
+ * Appends wsKey and isWSAPIResponse to all events.
+ * Some events are arrays, this handles that nested scenario too.
+ */
+function getFinalEmittable<TWSKey extends string>(
+  emittable: EmittableEvent,
+  wsKey: TWSKey,
+  isWSAPIResponse?: boolean,
+): WSClientEventPayload<TWSKey>;
+function getFinalEmittable<TWSKey extends string>(
+  emittable: EmittableEvent[],
+  wsKey: TWSKey,
+  isWSAPIResponse?: boolean,
+): WSClientEventPayload<TWSKey>[];
+function getFinalEmittable<TWSKey extends string>(
+  emittable: EmittableEvent | EmittableEvent[],
+  wsKey: TWSKey,
+  isWSAPIResponse?: boolean,
+): WSClientEventPayload<TWSKey> | WSClientEventPayload<TWSKey>[]
+⋮----
+// Some topics just emit an array.
+// This is consistent with how it was before the WS API upgrade:
+⋮----
+// const { event, ...others } = emittable;
+// return {
+//   ...others,
+//   event: event.map((subEvent) =>
+//     getFinalEmittable(subEvent, wsKey, isWSAPIResponse),
+//   ),
+// };
+⋮----
+/**
+ * Users can conveniently pass topics as strings or objects (object has topic name + optional params).
+ *
+ * This method normalises topics into objects (object has topic name + optional params).
+ */
+function getNormalisedTopicRequests(
+  wsTopicRequests: WSTopicRequestOrStringTopic<WSTopic>[],
+): WSTopicRequest<WSTopic>[]
+⋮----
+// passed as string, convert to object
+⋮----
+// already a normalised object, thanks to user
+⋮----
+// eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging
+export abstract class BaseWebsocketClient<
+TWSKey extends string,
+⋮----
+constructor(
+    options?: WSClientConfigurableOptions & { wsLoggerCategory: string },
+    logger?: DefaultLogger,
+  )
+⋮----
+// Futures public WS closes a socket with no ping for 25s. Default 10s stays under that.
+⋮----
+// Requires a confirmation "response" from the ws connection before assuming it is ready
+⋮----
+// Automatically auth after opening a connection?
+⋮----
+// Automatically include auth/sign/token with every WS request.
+// Automatically handled during getWsRequestEvents.
+⋮----
+// Automatically re-auth WS API, if we were auth'd before and get reconnected
+⋮----
+// Whether to use native heartbeats (depends on the exchange)
+⋮----
+// Check Web Crypto API support when credentials are provided and no custom sign function is used
+⋮----
+/**
+   * Return true if this wsKey connection should automatically authenticate immediately after connecting
+   */
+protected abstract isAuthOnConnectWsKey(wsKey: TWSKey): boolean;
+⋮----
+protected abstract isCustomReconnectionNeeded(wsKey: TWSKey): boolean;
+⋮----
+protected abstract triggerCustomReconnectionWorkflow(
+    wsKey: TWSKey,
+  ): Promise<void>;
+⋮----
+protected abstract sendPingEvent(wsKey: TWSKey, ws: WebSocketLike): boolean;
+⋮----
+protected abstract sendPongEvent(
+    wsKey: TWSKey,
+    ws: WebSocketLike,
+    event?: unknown,
+  ): void;
+⋮----
+protected abstract isWsPing(data: unknown): boolean;
+⋮----
+protected abstract isWsPong(data: unknown): boolean;
+⋮----
+protected abstract authPrivateConnectionsOnConnect(_wsKey: TWSKey): boolean;
+⋮----
+/**
+   * Return the event sent to the server to trigger authentication. If the event requires waiting for another event first (e.g. a challenge), return 'waitForEvent' and the library will wait for that event before calling this method again.
+   *
+   * Usually only called once per connection, unless the connection drops/is reset.
+   */
+protected abstract getWsAuthRequestEvent(
+    wsKey: TWSKey,
+    eventToAuth?: object,
+  ): Promise<object | string | 'waitForEvent' | void>;
+⋮----
+protected abstract isPrivateTopicRequest(
+    request: WSTopicRequest<WSTopic>,
+    wsKey: TWSKey,
+  ): boolean;
+⋮----
+protected abstract getPrivateWSKeys(): TWSKey[];
+⋮----
+protected abstract getWsUrl(wsKey: TWSKey): Promise<string>;
+⋮----
+protected abstract getMaxTopicsPerSubscribeEvent(
+    wsKey: TWSKey,
+  ): number | null;
+⋮----
+/**
+   * @returns one or more correctly structured request events for performing a operations over WS. This can vary per exchange spec.
+   */
+protected abstract getWsRequestEvents(
+    wsKey: TWSKey,
+    operation: WSOperation,
+    requests: WSTopicRequest<WSTopic>[],
+  ): Promise<MidflightWsRequestEvent<TWSRequestEvent>[]>;
+⋮----
+/**
+   * Abstraction called to sort ws events into emittable event types (response to a request, data update, etc)
+   */
+protected abstract resolveEmittableEvents(
+    wsKey: TWSKey,
+    event: MessageEventLike,
+  ): EmittableEvent[];
+⋮----
+/**
+   * Request connection of all dependent (public & private) websockets, instead of waiting for automatic connection by library
+   */
+protected abstract connectAll(): Promise<WSConnectedResult | undefined>[];
+⋮----
+protected isPrivateWsKey(wsKey: TWSKey): boolean
+⋮----
+/** Returns auto-incrementing request ID, used to track promise references for async requests */
+protected getNewRequestId(): number
+⋮----
+protected abstract sendWSAPIRequest(
+    wsKey: TWSKey,
+    operation: string,
+    params?: unknown,
+  ): Promise<unknown>;
+⋮----
+protected abstract sendWSAPIRequest(
+    wsKey: TWSKey,
+    channel: string,
+    params: unknown,
+  ): Promise<unknown>;
+⋮----
+public getTimeOffsetMs()
+⋮----
+public setTimeOffsetMs(newOffset: number)
+⋮----
+/**
+   * Don't call directly! Use subscribe() instead!
+   *
+   * Subscribe to one or more topics on a WS connection (identified by WS Key).
+   *
+   * - Topics are automatically cached
+   * - Connections are automatically opened, if not yet connected
+   * - Authentication is automatically handled
+   * - Topics are automatically resubscribed to, if something happens to the connection, unless you call unsubsribeTopicsForWsKey(topics, key).
+   *
+   * @param wsTopicRequests array of topics to subscribe to
+   * @param wsKey ws key referring to the ws connection these topics should be subscribed on
+   */
+protected async subscribeTopicsForWsKey(
+    wsTopicRequests: WSTopicRequestOrStringTopic<WSTopic>[],
+    wsKey: TWSKey,
+  )
+⋮----
+// Store topics, so future automation (post-auth, post-reconnect) has everything needed to resubscribe automatically
+⋮----
+// start connection process if it hasn't yet begun. Topics are automatically subscribed to on-connect
+⋮----
+// Subscribe should happen automatically once connected, nothing to do here after topics are added to wsStore.
+⋮----
+/**
+       * Are we in the process of connection? Nothing to send yet.
+       */
+⋮----
+// We're connected. Check if auth is needed and if already authenticated
+⋮----
+/**
+       * If not authenticated yet and auth is required, don't request topics yet.
+       *
+       * Auth should already automatically be in progress, so no action needed from here. Topics will automatically subscribe post-auth success.
+       */
+⋮----
+// Finally, request subscription to topics if the connection is healthy and ready
+⋮----
+protected async unsubscribeTopicsForWsKey(
+    wsTopicRequests: WSTopicRequestOrStringTopic<WSTopic>[],
+    wsKey: TWSKey,
+  ): Promise<unknown>
+⋮----
+// Store topics, so future automation (post-auth, post-reconnect) has everything needed to resubscribe automatically
+⋮----
+// If not connected, don't need to do anything.
+// Removing the topic from the store is enough to stop it from being resubscribed to on reconnect.
+⋮----
+// We're connected. Check if auth is needed and if already authenticated
+⋮----
+/**
+       * If not authenticated yet and auth is required, don't need to do anything.
+       * We don't subscribe to topics until auth is complete anyway.
+       */
+⋮----
+// Finally, request subscription to topics if the connection is healthy and ready
+⋮----
+/**
+   * Splits topic requests into two groups, public & private topic requests
+   */
+private sortTopicRequestsIntoPublicPrivate(
+    wsTopicRequests: WSTopicRequest<WSTopic>[],
+    wsKey: TWSKey,
+  ): {
+    publicReqs: WSTopicRequest<WSTopic>[];
+    privateReqs: WSTopicRequest<WSTopic>[];
+  }
+⋮----
+/** Get the WsStore that tracks websockets & topics */
+public getWsStore(): WsStore<TWSKey, WSTopicRequest<WSTopic>>
+⋮----
+public close(wsKey: TWSKey, force?: boolean)
+⋮----
+public closeAll(force?: boolean)
+⋮----
+public isConnected(wsKey: TWSKey): boolean
+⋮----
+/**
+   * Request connection to a specific websocket, instead of waiting for automatic connection.
+   */
+public async connect(
+    wsKey: TWSKey,
+    customUrl?: string | undefined,
+    throwOnError?: boolean,
+  ): Promise<WSConnectedResult | undefined>
+⋮----
+// Important: don't check for RECONNECTING here, or this clashes with reconnectWithDelay()!
+⋮----
+private connectToWsUrl(url: string, wsKey: TWSKey): WebSocketLike
+⋮----
+// Event handlers for native heartbeats / ping/pong frames
+⋮----
+private parseWsError(
+    context: string,
+    error: unknown,
+    wsKey: TWSKey,
+  ): boolean
+⋮----
+// Allow retry by default (in some places that call this). Prevent deadloop in hard failure (401)
+⋮----
+/** Get a signature, build the auth request and send it */
+private async sendAuthRequest(
+    wsKey: TWSKey,
+    eventToAuth?: object,
+  ): Promise<unknown>
+⋮----
+private async advanceAuthRequest(
+    wsKey: TWSKey,
+    authPromise: DeferredPromise<WSConnectedResult & { event: unknown }>,
+    eventToAuth?: object,
+  ): Promise<unknown>
+⋮----
+// If not required, this won't return anything
+⋮----
+// Short-circuit this for the next time it's called
+⋮----
+private reconnectWithDelay(wsKey: TWSKey, connectionDelayMs: number)
+⋮----
+// Some streams need a specialist reconnection workflow.
+// E.g. the user data stream can't just be reconnected as is.
+⋮----
+private ping(wsKey: TWSKey)
+⋮----
+/**
+   * Closes a connection, if it's even open. If open, this will trigger a reconnect asynchronously.
+   * If closed, trigger a reconnect immediately
+   */
+protected executeReconnectableClose(wsKey: TWSKey, reason: string)
+⋮----
+private clearTimers(wsKey: TWSKey)
+⋮----
+// Send a ping at intervals
+private clearPingTimer(wsKey: TWSKey)
+⋮----
+// Expect a pong within a time limit
+private clearPongTimer(wsKey: TWSKey)
+⋮----
+// this.logger.trace(`Cleared pong timeout for "${wsKey}"`);
+⋮----
+// this.logger.trace(`No active pong timer for "${wsKey}"`);
+⋮----
+private clearReconnectTimer(wsKey: TWSKey)
+⋮----
+/**
+   * Returns a list of string events that can be individually sent upstream to complete subscribing/unsubscribing/etc to these topics
+   *
+   * If events are an object, these should be stringified (`return JSON.stringify(event);`)
+   * Each event returned by this will be sent one at a time
+   *
+   * Events are automatically split into smaller batches, by this method, if needed.
+   */
+protected async getWsOperationEventsForTopics(
+    topics: WSTopicRequest<WSTopic>[],
+    wsKey: TWSKey,
+    operation: WSOperation,
+  ): Promise<MidflightWsRequestEvent<TWSRequestEvent>[]>
+⋮----
+// Events that are ready to send (usually stringified JSON)
+⋮----
+/**
+   * Simply builds and sends subscribe events for a list of topics for a ws key
+   *
+   * @private Use the `subscribe(topics)` or `subscribeTopicsForWsKey(topics, wsKey)` method to subscribe to topics. Send WS message to subscribe to topics.
+   */
+private async requestSubscribeTopics(
+    wsKey: TWSKey,
+    wsTopicRequests: WSTopicRequest<WSTopic>[],
+  )
+⋮----
+// Automatically splits requests into smaller batches, if needed
+⋮----
+`Subscribing to ${wsTopicRequests.length} "${wsKey}" topics in ${subscribeWsMessages.length} batches.`, // Events: "${JSON.stringify(topics)}"
+⋮----
+/**
+   * Simply builds and sends unsubscribe events for a list of topics for a ws key
+   *
+   * @private Use the `unsubscribe(topics)` method to unsubscribe from topics. Send WS message to unsubscribe from topics.
+   */
+private async requestUnsubscribeTopics(
+    wsKey: TWSKey,
+    wsTopicRequests: WSTopicRequest<WSTopic>[],
+  )
+⋮----
+/**
+   * Try sending a string event on a WS connection (identified by the WS Key)
+   */
+private tryWsSendWithResult(
+    wsKey: TWSKey,
+    wsMessage: string,
+    throwExceptions?: boolean,
+  ): boolean
+⋮----
+public tryWsSend(
+    wsKey: TWSKey,
+    wsMessage: string,
+    throwExceptions?: boolean,
+  ): void
+⋮----
+/** Send a message while reporting whether it reached the socket API. */
+protected tryWsSendWithStatus(
+    wsKey: TWSKey,
+    wsMessage: string,
+    throwExceptions?: boolean,
+  ): boolean
+⋮----
+private async onWsOpen(
+    event: unknown,
+    wsKey: TWSKey,
+    url: string,
+    ws: WebSocketLike,
+  )
+⋮----
+private resolveConnectionInProgressPromise(wsKey: TWSKey)
+⋮----
+// Resolve & cleanup deferred "connection attempt in progress" promise
+⋮----
+/**
+   * Called automatically once a connection is ready.
+   * - Some exchanges are ready immediately after the connections open.
+   * - Some exchanges send an event to confirm the connection is ready for us.
+   *
+   * This method is called to act when the connection is ready. Use `requireConnectionReadyConfirmation` to control how this is called.
+   */
+private async onWsReadyForEvents(wsKey: TWSKey)
+⋮----
+// Some websockets require an auth packet to be sent after opening the connection
+⋮----
+// Reconnect to topics known before it connected
+⋮----
+// Request sub to public topics, if any
+⋮----
+// Request sub to private topics, if auth on connect isn't needed
+⋮----
+/**
+   * Handle subscription to private topics _after_ authentication successfully completes asynchronously.
+   *
+   * Only used for exchanges that require auth before sending private topic subscription requests
+   */
+private onWsAuthenticated(wsKey: TWSKey, event: unknown)
+⋮----
+// Resolve & cleanup deferred "auth attempt in progress" promise
+⋮----
+// Remove before continuing, in case there's more requests queued
+⋮----
+private onWsPing(
+    event: unknown,
+    wsKey: TWSKey,
+    ws: WebSocketLike,
+    source: WsEventInternalSrc,
+  )
+⋮----
+private onWsPong(event: unknown, wsKey: TWSKey, source: WsEventInternalSrc)
+⋮----
+// Necessary when native heartbeats are used
+⋮----
+private async onWsMessage(
+    event: unknown,
+    wsKey: TWSKey,
+    ws: WebSocketLike,
+    didDecompress = false,
+  ): Promise<unknown>
+⋮----
+// console.log('onMessageRaw: ', (event as any).data);
+// any message can clear the pong timer - wouldn't get a message if the ws wasn't working
+⋮----
+// console.log(`raw event: `, { data, dataType, emittableEvents });
+⋮----
+// Other event types are automatically emitted here
+⋮----
+// this.logger.trace(
+//   `onWsMessage().emit(${emittable.eventType}).done()`,
+//   emittableFinalEvent,
+// );
+⋮----
+// this.logger.trace('Decompressed message event from buffer', {
+//   ...this.WS_LOGGER_CATEGORY,
+//   wsKey,
+//   decompressed,
+// });
+⋮----
+private onWsClose(event: unknown, wsKey: TWSKey)
+⋮----
+// unintentional close, attempt recovery
+⋮----
+// clean up any pending promises for this connection
+⋮----
+// this.clearTopicsPendingSubscriptions(wsKey, true, 'WS Closed');
+⋮----
+// intentional close - clean up
+// clean up any pending promises for this connection
+⋮----
+// This was an intentional close, delete all state for this connection, as if it never existed:
+⋮----
+private getWs(wsKey: TWSKey)
+⋮----
+private setWsState(wsKey: TWSKey, state: WsConnectionStateEnum)
+⋮----
+/**
+   * Promise-driven method to assert that a ws has successfully connected (will await until connection is open)
+   */
+protected async assertIsConnected(wsKey: TWSKey): Promise<unknown>
+⋮----
+// Already in progress? Await shared promise and retry
+⋮----
+// Start connection, it should automatically store/return a promise.
+⋮----
+/**
+   * Promise-driven method to assert that a ws has been successfully authenticated (will await until auth is confirmed)
+   */
+public async assertIsAuthenticated(wsKey: TWSKey): Promise<unknown>
+⋮----
+// Already in progress? Await shared promise and retry
+⋮----
+// Start authentication, it should automatically store/return a promise.
 
 ================
 File: src/types/request/futures.types.ts
@@ -8407,163 +9295,6 @@ export interface WsLinearSwapTradeDetail {
 /** Whether the trade involved an RPI order */
 
 ================
-File: src/types/websockets/ws-general.ts
-================
-import { AxiosRequestConfig } from 'axios';
-⋮----
-import { RestClientOptions } from '../../lib/requestUtils.js';
-import { HtxWSNetwork } from '../../lib/websocket/websocket-util.js';
-import { WSConnectionOptions } from './ws-portable.js';
-⋮----
-/** General configuration for the WebsocketClient */
-export interface WSClientConfigurableOptions {
-  /** Your API key */
-  apiKey?: string;
-
-  /** Your API secret */
-  apiSecret?: string;
-
-  /** Define a recv window when preparing a private websocket signature. This is in milliseconds, so 5000 == 5 seconds. */
-  recvWindow?: number;
-
-  /**
-   * How often to check if the connection is alive.
-   * Futures public WS closes a connection that has had no ping for 25s, without notice. Keep this under 25s. The SDK default is 10s.
-   */
-  pingInterval?: number;
-
-  /** How long to wait for a pong (heartbeat reply) before assuming the connection is dead */
-  pongTimeout?: number;
-
-  /** Delay in milliseconds before respawning the connection */
-  reconnectTimeout?: number;
-
-  restOptions?: RestClientOptions;
-  requestOptions?: AxiosRequestConfig;
-
-  wsOptions?: WSConnectionOptions;
-
-  wsUrl?: string;
-
-  /**
-   * Switch between the AWS and Standard WebSocket domains. The AWS domain has better connectivity from certain regions. If you have trouble maintaining a stable connection, try switching the domain.
-   *
-   * AWS is used by default. If this field isn't set, but you're setting the baseUrlKey in the embedded restOptions, the WS domain will automatically switch to match the REST domain.
-   */
-  wsEnvironment?: HtxWSNetwork;
-
-  /**
-   * Allows you to provide a custom "signMessage" function, e.g. to use node's much faster createHmac method
-   *
-   * Look in the examples folder for a demonstration on using node's createHmac instead.
-   */
-  customSignMessageFn?: (message: string, secret: string) => Promise<string>;
-
-  /**
-   * If you authenticated the WS API before, automatically try to re-authenticate the WS API if you're disconnected/reconnected for any reason.
-   */
-  reauthWSAPIOnReconnect?: boolean;
-
-  /**
-   * Whether to use native WebSocket ping/pong frames for heartbeats.
-   */
-  useNativeHeartbeats?: boolean;
-}
-⋮----
-/** Your API key */
-⋮----
-/** Your API secret */
-⋮----
-/** Define a recv window when preparing a private websocket signature. This is in milliseconds, so 5000 == 5 seconds. */
-⋮----
-/**
-   * How often to check if the connection is alive.
-   * Futures public WS closes a connection that has had no ping for 25s, without notice. Keep this under 25s. The SDK default is 10s.
-   */
-⋮----
-/** How long to wait for a pong (heartbeat reply) before assuming the connection is dead */
-⋮----
-/** Delay in milliseconds before respawning the connection */
-⋮----
-/**
-   * Switch between the AWS and Standard WebSocket domains. The AWS domain has better connectivity from certain regions. If you have trouble maintaining a stable connection, try switching the domain.
-   *
-   * AWS is used by default. If this field isn't set, but you're setting the baseUrlKey in the embedded restOptions, the WS domain will automatically switch to match the REST domain.
-   */
-⋮----
-/**
-   * Allows you to provide a custom "signMessage" function, e.g. to use node's much faster createHmac method
-   *
-   * Look in the examples folder for a demonstration on using node's createHmac instead.
-   */
-⋮----
-/**
-   * If you authenticated the WS API before, automatically try to re-authenticate the WS API if you're disconnected/reconnected for any reason.
-   */
-⋮----
-/**
-   * Whether to use native WebSocket ping/pong frames for heartbeats.
-   */
-⋮----
-/**
- * WS configuration that's always defined, regardless of user configuration
- * (usually comes from defaults if there's no user-provided values)
- */
-export interface WebsocketClientOptions extends WSClientConfigurableOptions {
-  pingInterval: number;
-  pongTimeout: number;
-  reconnectTimeout: number;
-  recvWindow: number;
-
-  /**
-   * If true, require a "receipt" that the connection is ready for use (e.g. a specific event type)
-   */
-  requireConnectionReadyConfirmation: boolean;
-  authPrivateConnectionsOnConnect: boolean;
-  authPrivateRequests: boolean;
-  reauthWSAPIOnReconnect: boolean;
-
-  /**
-   * Whether to use native WebSocket ping/pong frames for heartbeats
-   */
-  useNativeHeartbeats: boolean;
-}
-⋮----
-/**
-   * If true, require a "receipt" that the connection is ready for use (e.g. a specific event type)
-   */
-⋮----
-/**
-   * Whether to use native WebSocket ping/pong frames for heartbeats
-   */
-⋮----
-export type WsMarket = 'spot' | 'futures';
-⋮----
-export type WsEventInternalSrc = 'event' | 'function' | 'frame';
-⋮----
-export interface WsSpotAuthParams {
-  authType: 'api';
-  accessKey: string;
-  signatureMethod: 'HmacSHA256' | 'Ed25519';
-  signatureVersion: '2.1';
-  timestamp: string;
-  signature: string;
-}
-⋮----
-export interface WsDerivativesAuthParams {
-  op: 'auth';
-  type: 'api';
-  AccessKeyId: string;
-  SignatureMethod: 'HmacSHA256' | 'Ed25519';
-  SignatureVersion: '2';
-  Timestamp: string;
-  Signature: string;
-}
-⋮----
-/** Vague structure for JSON-parsed incoming msg */
-export type ParsedWsMessage = Record<string, unknown>;
-
-================
 File: src/types/websockets/ws-subscriptions.ts
 ================
 /**
@@ -8594,953 +9325,6 @@ export type WSTopic =
   | string;
 ⋮----
 export function isPrivateTopic(topic: string): boolean
-
-================
-File: examples/Spot/WebSockets/wsAPI.ts
-================
-/* eslint-disable @typescript-eslint/no-unused-vars */
-import {
-  DefaultLogger,
-  LogParams,
-  WebsocketAPIClient,
-} from '../../../src/index.js';
-⋮----
-// Install from npm in your own project:
-// import { WebsocketAPIClient } from '@siebly/htx-api';
-⋮----
-// console.log('trace', ...params);
-⋮----
-async function start()
-⋮----
-/**
-   * The WebsocketAPIClient is a typed REST-like wrapper for WS API
-   * request/response trading methods. It uses an embedded WebsocketClient for
-   * connection management and authentication.
-   */
-⋮----
-/**
-   * Optional: authenticate the spot trade websocket before the first request.
-   * The first WS API request will also connect/authenticate automatically.
-   */
-// await client.getWSClient().connectWSAPI(WS_KEY_MAP.spotTrade);
-⋮----
-/**
-   * These are live trading commands. Keep this false until the params below
-   * have been reviewed for your account, symbol, and order intent.
-   */
-⋮----
-//
-// Example of a custom order ID:
-// to make your own, always include the prefix:
-// 'client-order-id': `${client.getOrderIdPrefix()}${Date.now()}`,
-//
-// or to generate a new unique order ID:
-// 'client-order-id': client.generateNewOrderID(),
-//
-// Note: if you do use the client-order-id, it must be prefixed with `client.getOrderIdPrefix()` and unique. `client.generateNewOrderID()` is the recommended way to generate a unique order ID.
-// Do not store state in custom order IDs. They are best used as look-up keys for a local state cache.
-// For more guidance refer to the best practices on Siebly.io:
-// https://siebly.io/reference/glossary#custom-order-id
-
-================
-File: src/lib/websocket/websocket-util.ts
-================
-import { MessageEventLike } from '../../types/websockets/ws-events.js';
-import {
-  WebSocketBinaryData,
-  WebSocketLike,
-} from '../../types/websockets/ws-portable.js';
-import { WSTopic } from '../../types/websockets/ws-subscriptions.js';
-⋮----
-/** Spot Market Data */
-⋮----
-/** Spot high-frequency market data */
-⋮----
-/** Spot Account Events */
-⋮----
-/** Spot WS API */
-⋮----
-/**
-   * Linear futures public market data (`/linear-swap-ws`).
-   * 200 concurrent connections per IP per backend instance. No minute-level connect-rate limit.
-   * Over that cap the server returns error 4000. A connection with no ping for 25s is closed without notice.
-   */
-⋮----
-/** Linear futures account events */
-⋮----
-/** Linear futures WS API */
-⋮----
-/** V5 unified derivatives account events */
-⋮----
-/** This is used to differentiate between each of the available websocket streams. */
-export type WsKey = (typeof WS_KEY_MAP)[keyof typeof WS_KEY_MAP];
-⋮----
-export type WSOperation = 'subscribe' | 'unsubscribe';
-⋮----
-export type HtxWSNetwork = 'standard' | 'aws';
-⋮----
-/**
- * Normalised internal format for a request on a topic, with optional parameters.
- *
- * - Topic: the exchange topic string.
- * - Payload: optional exchange-specific fields to merge into the request.
- */
-export interface WSTopicRequest<
-  TWSTopic extends WSTopic = WSTopic,
-  TWSPayload = Record<string, unknown>,
-> {
-  topic: TWSTopic;
-  payload?: TWSPayload;
-}
-⋮----
-/** Conveniently allow users to request either string topics or topic objects. */
-export type WSTopicRequestOrStringTopic<
-  TWSTopic extends WSTopic,
-  TWSPayload = Record<string, unknown>,
-> = WSTopicRequest<TWSTopic, TWSPayload> | string;
-⋮----
-export interface HTXSpotMarketWSRequest {
-  sub?: string | string[];
-  unsub?: string | string[];
-  req?: string;
-  id?: string | number;
-}
-⋮----
-export interface HTXSpotPrivateWSRequest {
-  action: 'sub' | 'unsub' | 'req' | 'ping' | 'pong';
-  ch?: string;
-  params?: Record<string, unknown>;
-  data?: Record<string, unknown>;
-}
-⋮----
-export interface HTXDerivativesWSRequest {
-  op: 'sub' | 'unsub' | 'req' | 'ping' | 'pong' | 'auth' | string;
-  cid?: string;
-  topic?: string;
-  data?: Record<string, unknown> | Record<string, unknown>[];
-  [key: string]: unknown;
-}
-⋮----
-export type HTXWSRequest =
-  | HTXSpotMarketWSRequest
-  | HTXSpotPrivateWSRequest
-  | HTXDerivativesWSRequest;
-⋮----
-export interface HTXSpotWSAPIRawRequest<
-  TOperation extends string = string,
-  TParams = unknown,
-> {
-  cid: string;
-  ch: TOperation;
-  params?: TParams;
-}
-⋮----
-export interface HTXDerivativesWSAPIRawRequest<
-  TOperation extends string = string,
-  TParams = unknown,
-> {
-  op: TOperation;
-  cid: string;
-  data?: TParams;
-}
-⋮----
-export type HTXWSAPIRawRequest =
-  | HTXSpotWSAPIRawRequest<string, unknown>
-  | HTXDerivativesWSAPIRawRequest<string, unknown>;
-⋮----
-/**
- * ws.terminate() is undefined in browsers.
- * This only works in node.js, not in browsers.
- * Does nothing if `ws` is undefined. Does nothing in browsers.
- */
-export function safeTerminateWs(
-  ws?: WebSocketLike | unknown,
-  fallbackToClose?: boolean,
-): boolean
-⋮----
-export function isSpotWsKey(wsKey: WsKey): boolean
-⋮----
-export function isDerivativesWsKey(wsKey: WsKey): boolean
-⋮----
-export function isPrivateWsKey(wsKey: WsKey): boolean
-⋮----
-export function isTradeWsKey(wsKey: WsKey): boolean
-⋮----
-export function isGzipWsKey(wsKey: WsKey): boolean
-⋮----
-export function getWsBaseUrl(wsKey: WsKey, network: HtxWSNetwork): string
-⋮----
-export function getWsUrl(wsKey: WsKey, network: HtxWSNetwork): string
-⋮----
-export function getPromiseRefForWSAPIRequest(
-  wsKey: WsKey,
-  requestEvent: HTXWSAPIRawRequest,
-): string
-⋮----
-export function getPromiseRefPrefixForWSAPIRequest(wsKey: WsKey): string
-⋮----
-export function isBufferMessageEvent(
-  msg: unknown,
-): msg is MessageEventLike<WebSocketBinaryData>
-⋮----
-export function isBinaryLike(data: unknown): data is WebSocketBinaryData
-⋮----
-export function binaryDataToUint8Array(
-  data: WebSocketBinaryData,
-): Uint8Array<ArrayBuffer>
-⋮----
-export function bufferLooksLikeText(
-  data?: WebSocketBinaryData | null,
-): boolean
-⋮----
-export async function decompressMessageEvent(
-  event: MessageEventLike<WebSocketBinaryData>,
-  format: WebSocketCompressionFormat = 'gzip',
-): Promise<MessageEventLike<string>>
-⋮----
-start(controller)
-⋮----
-export type WebSocketCompressionFormat = 'deflate' | 'deflate-raw' | 'gzip';
-⋮----
-function isNodeBuffer(data: unknown): data is Uint8Array
-⋮----
-Buffer?:
-
-================
-File: src/lib/BaseWSClient.ts
-================
-import WebSocketImplementation from 'isomorphic-ws';
-⋮----
-import {
-  isMessageEvent,
-  MessageEventLike,
-} from '../types/websockets/ws-events.js';
-import {
-  WebsocketClientOptions,
-  WSClientConfigurableOptions,
-  WsEventInternalSrc,
-} from '../types/websockets/ws-general.js';
-import {
-  EventListener,
-  WebSocketLike,
-  WSConnectionOptions,
-} from '../types/websockets/ws-portable.js';
-import { WSTopic } from '../types/websockets/ws-subscriptions.js';
-import { EventEmitter } from './event-emitter.js';
-import { isObjectLike } from './misc-util.js';
-import { checkWebCryptoAPISupported } from './webCryptoAPI.js';
-import { DefaultLogger } from './websocket/logger.js';
-import {
-  decompressMessageEvent,
-  isBufferMessageEvent,
-  safeTerminateWs,
-  WSOperation,
-  WSTopicRequest,
-  WSTopicRequestOrStringTopic,
-} from './websocket/websocket-util.js';
-import { WsStore } from './websocket/WsStore.js';
-import {
-  DeferredPromise,
-  WSConnectedResult,
-  WsConnectionStateEnum,
-} from './websocket/WsStore.types.js';
-⋮----
-interface WebSocketConstructor {
-  new (
-    url: string,
-    protocols?: string | string[],
-    options?: Omit<WSConnectionOptions, 'protocols'>,
-  ): WebSocketLike;
-}
-⋮----
-function isNativeBrowserWebSocket(ws: WebSocketLike): boolean
-⋮----
-type UseTheExceptionEventInstead = never;
-type WSClientEventPayload<WsKey extends string> = Record<string, unknown> & {
-  wsKey: WsKey;
-};
-⋮----
-type WSClientEventPayloadOrArray<WsKey extends string> =
-  | WSClientEventPayload<WsKey>
-  | WSClientEventPayload<WsKey>[];
-⋮----
-interface WSClientEventMap<WsKey extends string> {
-  /** Connection opened. If this connection was previously opened and reconnected, expect the reconnected event instead */
-  open: (evt: {
-    wsKey: WsKey;
-    event: unknown;
-    wsUrl: string;
-    ws: WebSocketLike;
-  }) => void;
-
-  /** Reconnecting a dropped connection */
-  reconnecting: (evt: { wsKey: WsKey; event: unknown }) => void;
-
-  /** Successfully reconnected a connection that dropped */
-  reconnected: (evt: {
-    wsKey: WsKey;
-    event: unknown;
-    wsUrl: string;
-    ws: WebSocketLike;
-  }) => void;
-
-  /** Connection closed */
-  close: (evt: { wsKey: WsKey; event: unknown }) => void;
-
-  /** Received reply to websocket command (e.g. after subscribing to topics) */
-  response: (response: WSClientEventPayloadOrArray<WsKey>) => void;
-
-  /** Received data for topic */
-  message: (response: WSClientEventPayloadOrArray<WsKey>) => void;
-
-  /** Exception from ws client OR custom listeners (e.g. if you throw inside your event handler) */
-  exception: (response: WSClientEventPayloadOrArray<WsKey>) => void;
-
-  /**
-   * See for more information: https://github.com/tiagosiebler/bybit-api/issues/413
-   * @deprecated Use the 'exception' event instead. The 'error' event had the unintended consequence of throwing an unhandled promise rejection.
-   */
-  error: UseTheExceptionEventInstead;
-
-  /** Confirmation that a connection successfully authenticated */
-  authenticated: (event: WSClientEventPayload<WsKey>) => void;
-}
-⋮----
-/** Connection opened. If this connection was previously opened and reconnected, expect the reconnected event instead */
-⋮----
-/** Reconnecting a dropped connection */
-⋮----
-/** Successfully reconnected a connection that dropped */
-⋮----
-/** Connection closed */
-⋮----
-/** Received reply to websocket command (e.g. after subscribing to topics) */
-⋮----
-/** Received data for topic */
-⋮----
-/** Exception from ws client OR custom listeners (e.g. if you throw inside your event handler) */
-⋮----
-/**
-   * See for more information: https://github.com/tiagosiebler/bybit-api/issues/413
-   * @deprecated Use the 'exception' event instead. The 'error' event had the unintended consequence of throwing an unhandled promise rejection.
-   */
-⋮----
-/** Confirmation that a connection successfully authenticated */
-⋮----
-export interface EmittableEvent<
-  TEventType extends keyof WSClientEventMap<string> =
-    keyof WSClientEventMap<string>,
-> {
-  eventType:
-    | TEventType
-    | 'pong'
-    | 'connectionReady' // tied to "requireConnectionReadyConfirmation";
-    | 'connectionReadyForAuth'; // tied to specific events we need to wait for, before we can begin post-connect auth
-  event: Parameters<WSClientEventMap<string>[TEventType]>[0];
-  isWSAPIResponse?: boolean;
-}
-⋮----
-| 'connectionReady' // tied to "requireConnectionReadyConfirmation";
-| 'connectionReadyForAuth'; // tied to specific events we need to wait for, before we can begin post-connect auth
-⋮----
-// Type safety for on and emit handlers: https://stackoverflow.com/a/61609010/880837
-export interface BaseWebsocketClient<
-  TWSKey extends string,
-  TWSRequestEvent extends object,
-> {
-  /** @internal preserves the request-event generic on the merged class type. */
-  readonly __requestEventType?: TWSRequestEvent;
-
-  on<U extends keyof WSClientEventMap<TWSKey>>(
-    event: U,
-    listener: WSClientEventMap<TWSKey>[U],
-  ): this;
-
-  addListener<U extends keyof WSClientEventMap<TWSKey>>(
-    event: U,
-    listener: WSClientEventMap<TWSKey>[U],
-  ): this;
-
-  once<U extends keyof WSClientEventMap<TWSKey>>(
-    event: U,
-    listener: WSClientEventMap<TWSKey>[U],
-  ): this;
-
-  prependListener<U extends keyof WSClientEventMap<TWSKey>>(
-    event: U,
-    listener: WSClientEventMap<TWSKey>[U],
-  ): this;
-
-  prependOnceListener<U extends keyof WSClientEventMap<TWSKey>>(
-    event: U,
-    listener: WSClientEventMap<TWSKey>[U],
-  ): this;
-
-  off<U extends keyof WSClientEventMap<TWSKey>>(
-    event: U,
-    listener: WSClientEventMap<TWSKey>[U],
-  ): this;
-
-  removeListener<U extends keyof WSClientEventMap<TWSKey>>(
-    event: U,
-    listener: WSClientEventMap<TWSKey>[U],
-  ): this;
-
-  removeAllListeners(event?: keyof WSClientEventMap<TWSKey>): this;
-
-  listeners(event: keyof WSClientEventMap<TWSKey>): EventListener[];
-
-  listenerCount(
-    event: keyof WSClientEventMap<TWSKey>,
-    listener?: WSClientEventMap<TWSKey>[keyof WSClientEventMap<TWSKey>],
-  ): number;
-
-  emit<U extends keyof WSClientEventMap<TWSKey>>(
-    event: U,
-    ...args: Parameters<WSClientEventMap<TWSKey>[U]>
-  ): boolean;
-}
-⋮----
-/** @internal preserves the request-event generic on the merged class type. */
-⋮----
-on<U extends keyof WSClientEventMap<TWSKey>>(
-    event: U,
-    listener: WSClientEventMap<TWSKey>[U],
-  ): this;
-⋮----
-addListener<U extends keyof WSClientEventMap<TWSKey>>(
-    event: U,
-    listener: WSClientEventMap<TWSKey>[U],
-  ): this;
-⋮----
-once<U extends keyof WSClientEventMap<TWSKey>>(
-    event: U,
-    listener: WSClientEventMap<TWSKey>[U],
-  ): this;
-⋮----
-prependListener<U extends keyof WSClientEventMap<TWSKey>>(
-    event: U,
-    listener: WSClientEventMap<TWSKey>[U],
-  ): this;
-⋮----
-prependOnceListener<U extends keyof WSClientEventMap<TWSKey>>(
-    event: U,
-    listener: WSClientEventMap<TWSKey>[U],
-  ): this;
-⋮----
-off<U extends keyof WSClientEventMap<TWSKey>>(
-    event: U,
-    listener: WSClientEventMap<TWSKey>[U],
-  ): this;
-⋮----
-removeListener<U extends keyof WSClientEventMap<TWSKey>>(
-    event: U,
-    listener: WSClientEventMap<TWSKey>[U],
-  ): this;
-⋮----
-removeAllListeners(event?: keyof WSClientEventMap<TWSKey>): this;
-⋮----
-listeners(event: keyof WSClientEventMap<TWSKey>): EventListener[];
-⋮----
-listenerCount(
-    event: keyof WSClientEventMap<TWSKey>,
-    listener?: WSClientEventMap<TWSKey>[keyof WSClientEventMap<TWSKey>],
-  ): number;
-⋮----
-emit<U extends keyof WSClientEventMap<TWSKey>>(
-    event: U,
-    ...args: Parameters<WSClientEventMap<TWSKey>[U]>
-  ): boolean;
-⋮----
-/**
- * A midflight WS request event (e.g. subscribe to these topics).
- *
- * - requestKey: unique identifier for this request, if available. Can be anything as a string.
- * - requestEvent: the raw request, as an object, that will be sent on the ws connection. This may contain multiple topics/requests in one object, if the exchange supports it.
- */
-export interface MidflightWsRequestEvent<TEvent = object> {
-  requestKey: string | number;
-  requestEvent: TEvent;
-}
-⋮----
-/**
- * Appends wsKey and isWSAPIResponse to all events.
- * Some events are arrays, this handles that nested scenario too.
- */
-function getFinalEmittable<TWSKey extends string>(
-  emittable: EmittableEvent,
-  wsKey: TWSKey,
-  isWSAPIResponse?: boolean,
-): WSClientEventPayload<TWSKey>;
-function getFinalEmittable<TWSKey extends string>(
-  emittable: EmittableEvent[],
-  wsKey: TWSKey,
-  isWSAPIResponse?: boolean,
-): WSClientEventPayload<TWSKey>[];
-function getFinalEmittable<TWSKey extends string>(
-  emittable: EmittableEvent | EmittableEvent[],
-  wsKey: TWSKey,
-  isWSAPIResponse?: boolean,
-): WSClientEventPayload<TWSKey> | WSClientEventPayload<TWSKey>[]
-⋮----
-// Some topics just emit an array.
-// This is consistent with how it was before the WS API upgrade:
-⋮----
-// const { event, ...others } = emittable;
-// return {
-//   ...others,
-//   event: event.map((subEvent) =>
-//     getFinalEmittable(subEvent, wsKey, isWSAPIResponse),
-//   ),
-// };
-⋮----
-/**
- * Users can conveniently pass topics as strings or objects (object has topic name + optional params).
- *
- * This method normalises topics into objects (object has topic name + optional params).
- */
-function getNormalisedTopicRequests(
-  wsTopicRequests: WSTopicRequestOrStringTopic<WSTopic>[],
-): WSTopicRequest<WSTopic>[]
-⋮----
-// passed as string, convert to object
-⋮----
-// already a normalised object, thanks to user
-⋮----
-// eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging
-export abstract class BaseWebsocketClient<
-TWSKey extends string,
-⋮----
-constructor(
-    options?: WSClientConfigurableOptions & { wsLoggerCategory: string },
-    logger?: DefaultLogger,
-  )
-⋮----
-// Futures public WS closes a socket with no ping for 25s. Default 10s stays under that.
-⋮----
-// Requires a confirmation "response" from the ws connection before assuming it is ready
-⋮----
-// Automatically auth after opening a connection?
-⋮----
-// Automatically include auth/sign/token with every WS request.
-// Automatically handled during getWsRequestEvents.
-⋮----
-// Automatically re-auth WS API, if we were auth'd before and get reconnected
-⋮----
-// Whether to use native heartbeats (depends on the exchange)
-⋮----
-// Check Web Crypto API support when credentials are provided and no custom sign function is used
-⋮----
-/**
-   * Return true if this wsKey connection should automatically authenticate immediately after connecting
-   */
-protected abstract isAuthOnConnectWsKey(wsKey: TWSKey): boolean;
-⋮----
-protected abstract isCustomReconnectionNeeded(wsKey: TWSKey): boolean;
-⋮----
-protected abstract triggerCustomReconnectionWorkflow(
-    wsKey: TWSKey,
-  ): Promise<void>;
-⋮----
-protected abstract sendPingEvent(wsKey: TWSKey, ws: WebSocketLike): boolean;
-⋮----
-protected abstract sendPongEvent(
-    wsKey: TWSKey,
-    ws: WebSocketLike,
-    event?: unknown,
-  ): void;
-⋮----
-protected abstract isWsPing(data: unknown): boolean;
-⋮----
-protected abstract isWsPong(data: unknown): boolean;
-⋮----
-protected abstract authPrivateConnectionsOnConnect(_wsKey: TWSKey): boolean;
-⋮----
-/**
-   * Return the event sent to the server to trigger authentication. If the event requires waiting for another event first (e.g. a challenge), return 'waitForEvent' and the library will wait for that event before calling this method again.
-   *
-   * Usually only called once per connection, unless the connection drops/is reset.
-   */
-protected abstract getWsAuthRequestEvent(
-    wsKey: TWSKey,
-    eventToAuth?: object,
-  ): Promise<object | string | 'waitForEvent' | void>;
-⋮----
-protected abstract isPrivateTopicRequest(
-    request: WSTopicRequest<WSTopic>,
-    wsKey: TWSKey,
-  ): boolean;
-⋮----
-protected abstract getPrivateWSKeys(): TWSKey[];
-⋮----
-protected abstract getWsUrl(wsKey: TWSKey): Promise<string>;
-⋮----
-protected abstract getMaxTopicsPerSubscribeEvent(
-    wsKey: TWSKey,
-  ): number | null;
-⋮----
-/**
-   * @returns one or more correctly structured request events for performing a operations over WS. This can vary per exchange spec.
-   */
-protected abstract getWsRequestEvents(
-    wsKey: TWSKey,
-    operation: WSOperation,
-    requests: WSTopicRequest<WSTopic>[],
-  ): Promise<MidflightWsRequestEvent<TWSRequestEvent>[]>;
-⋮----
-/**
-   * Abstraction called to sort ws events into emittable event types (response to a request, data update, etc)
-   */
-protected abstract resolveEmittableEvents(
-    wsKey: TWSKey,
-    event: MessageEventLike,
-  ): EmittableEvent[];
-⋮----
-/**
-   * Request connection of all dependent (public & private) websockets, instead of waiting for automatic connection by library
-   */
-protected abstract connectAll(): Promise<WSConnectedResult | undefined>[];
-⋮----
-protected isPrivateWsKey(wsKey: TWSKey): boolean
-⋮----
-/** Returns auto-incrementing request ID, used to track promise references for async requests */
-protected getNewRequestId(): number
-⋮----
-protected abstract sendWSAPIRequest(
-    wsKey: TWSKey,
-    operation: string,
-    params?: unknown,
-  ): Promise<unknown>;
-⋮----
-protected abstract sendWSAPIRequest(
-    wsKey: TWSKey,
-    channel: string,
-    params: unknown,
-  ): Promise<unknown>;
-⋮----
-public getTimeOffsetMs()
-⋮----
-public setTimeOffsetMs(newOffset: number)
-⋮----
-/**
-   * Don't call directly! Use subscribe() instead!
-   *
-   * Subscribe to one or more topics on a WS connection (identified by WS Key).
-   *
-   * - Topics are automatically cached
-   * - Connections are automatically opened, if not yet connected
-   * - Authentication is automatically handled
-   * - Topics are automatically resubscribed to, if something happens to the connection, unless you call unsubsribeTopicsForWsKey(topics, key).
-   *
-   * @param wsTopicRequests array of topics to subscribe to
-   * @param wsKey ws key referring to the ws connection these topics should be subscribed on
-   */
-protected async subscribeTopicsForWsKey(
-    wsTopicRequests: WSTopicRequestOrStringTopic<WSTopic>[],
-    wsKey: TWSKey,
-  )
-⋮----
-// Store topics, so future automation (post-auth, post-reconnect) has everything needed to resubscribe automatically
-⋮----
-// start connection process if it hasn't yet begun. Topics are automatically subscribed to on-connect
-⋮----
-// Subscribe should happen automatically once connected, nothing to do here after topics are added to wsStore.
-⋮----
-/**
-       * Are we in the process of connection? Nothing to send yet.
-       */
-⋮----
-// We're connected. Check if auth is needed and if already authenticated
-⋮----
-/**
-       * If not authenticated yet and auth is required, don't request topics yet.
-       *
-       * Auth should already automatically be in progress, so no action needed from here. Topics will automatically subscribe post-auth success.
-       */
-⋮----
-// Finally, request subscription to topics if the connection is healthy and ready
-⋮----
-protected async unsubscribeTopicsForWsKey(
-    wsTopicRequests: WSTopicRequestOrStringTopic<WSTopic>[],
-    wsKey: TWSKey,
-  ): Promise<unknown>
-⋮----
-// Store topics, so future automation (post-auth, post-reconnect) has everything needed to resubscribe automatically
-⋮----
-// If not connected, don't need to do anything.
-// Removing the topic from the store is enough to stop it from being resubscribed to on reconnect.
-⋮----
-// We're connected. Check if auth is needed and if already authenticated
-⋮----
-/**
-       * If not authenticated yet and auth is required, don't need to do anything.
-       * We don't subscribe to topics until auth is complete anyway.
-       */
-⋮----
-// Finally, request subscription to topics if the connection is healthy and ready
-⋮----
-/**
-   * Splits topic requests into two groups, public & private topic requests
-   */
-private sortTopicRequestsIntoPublicPrivate(
-    wsTopicRequests: WSTopicRequest<WSTopic>[],
-    wsKey: TWSKey,
-  ): {
-    publicReqs: WSTopicRequest<WSTopic>[];
-    privateReqs: WSTopicRequest<WSTopic>[];
-  }
-⋮----
-/** Get the WsStore that tracks websockets & topics */
-public getWsStore(): WsStore<TWSKey, WSTopicRequest<WSTopic>>
-⋮----
-public close(wsKey: TWSKey, force?: boolean)
-⋮----
-public closeAll(force?: boolean)
-⋮----
-public isConnected(wsKey: TWSKey): boolean
-⋮----
-/**
-   * Request connection to a specific websocket, instead of waiting for automatic connection.
-   */
-public async connect(
-    wsKey: TWSKey,
-    customUrl?: string | undefined,
-    throwOnError?: boolean,
-  ): Promise<WSConnectedResult | undefined>
-⋮----
-// Important: don't check for RECONNECTING here, or this clashes with reconnectWithDelay()!
-⋮----
-private connectToWsUrl(url: string, wsKey: TWSKey): WebSocketLike
-⋮----
-// Event handlers for native heartbeats / ping/pong frames
-⋮----
-private parseWsError(
-    context: string,
-    error: unknown,
-    wsKey: TWSKey,
-  ): boolean
-⋮----
-// Allow retry by default (in some places that call this). Prevent deadloop in hard failure (401)
-⋮----
-/** Get a signature, build the auth request and send it */
-private async sendAuthRequest(
-    wsKey: TWSKey,
-    eventToAuth?: object,
-  ): Promise<unknown>
-⋮----
-private async advanceAuthRequest(
-    wsKey: TWSKey,
-    authPromise: DeferredPromise<WSConnectedResult & { event: unknown }>,
-    eventToAuth?: object,
-  ): Promise<unknown>
-⋮----
-// If not required, this won't return anything
-⋮----
-// Short-circuit this for the next time it's called
-⋮----
-private reconnectWithDelay(wsKey: TWSKey, connectionDelayMs: number)
-⋮----
-// Some streams need a specialist reconnection workflow.
-// E.g. the user data stream can't just be reconnected as is.
-⋮----
-private ping(wsKey: TWSKey)
-⋮----
-/**
-   * Closes a connection, if it's even open. If open, this will trigger a reconnect asynchronously.
-   * If closed, trigger a reconnect immediately
-   */
-protected executeReconnectableClose(wsKey: TWSKey, reason: string)
-⋮----
-private clearTimers(wsKey: TWSKey)
-⋮----
-// Send a ping at intervals
-private clearPingTimer(wsKey: TWSKey)
-⋮----
-// Expect a pong within a time limit
-private clearPongTimer(wsKey: TWSKey)
-⋮----
-// this.logger.trace(`Cleared pong timeout for "${wsKey}"`);
-⋮----
-// this.logger.trace(`No active pong timer for "${wsKey}"`);
-⋮----
-private clearReconnectTimer(wsKey: TWSKey)
-⋮----
-/**
-   * Returns a list of string events that can be individually sent upstream to complete subscribing/unsubscribing/etc to these topics
-   *
-   * If events are an object, these should be stringified (`return JSON.stringify(event);`)
-   * Each event returned by this will be sent one at a time
-   *
-   * Events are automatically split into smaller batches, by this method, if needed.
-   */
-protected async getWsOperationEventsForTopics(
-    topics: WSTopicRequest<WSTopic>[],
-    wsKey: TWSKey,
-    operation: WSOperation,
-  ): Promise<MidflightWsRequestEvent<TWSRequestEvent>[]>
-⋮----
-// Events that are ready to send (usually stringified JSON)
-⋮----
-/**
-   * Simply builds and sends subscribe events for a list of topics for a ws key
-   *
-   * @private Use the `subscribe(topics)` or `subscribeTopicsForWsKey(topics, wsKey)` method to subscribe to topics. Send WS message to subscribe to topics.
-   */
-private async requestSubscribeTopics(
-    wsKey: TWSKey,
-    wsTopicRequests: WSTopicRequest<WSTopic>[],
-  )
-⋮----
-// Automatically splits requests into smaller batches, if needed
-⋮----
-`Subscribing to ${wsTopicRequests.length} "${wsKey}" topics in ${subscribeWsMessages.length} batches.`, // Events: "${JSON.stringify(topics)}"
-⋮----
-/**
-   * Simply builds and sends unsubscribe events for a list of topics for a ws key
-   *
-   * @private Use the `unsubscribe(topics)` method to unsubscribe from topics. Send WS message to unsubscribe from topics.
-   */
-private async requestUnsubscribeTopics(
-    wsKey: TWSKey,
-    wsTopicRequests: WSTopicRequest<WSTopic>[],
-  )
-⋮----
-/**
-   * Try sending a string event on a WS connection (identified by the WS Key)
-   */
-private tryWsSendWithResult(
-    wsKey: TWSKey,
-    wsMessage: string,
-    throwExceptions?: boolean,
-  ): boolean
-⋮----
-public tryWsSend(
-    wsKey: TWSKey,
-    wsMessage: string,
-    throwExceptions?: boolean,
-  ): void
-⋮----
-/** Send a message while reporting whether it reached the socket API. */
-protected tryWsSendWithStatus(
-    wsKey: TWSKey,
-    wsMessage: string,
-    throwExceptions?: boolean,
-  ): boolean
-⋮----
-private async onWsOpen(
-    event: unknown,
-    wsKey: TWSKey,
-    url: string,
-    ws: WebSocketLike,
-  )
-⋮----
-private resolveConnectionInProgressPromise(wsKey: TWSKey)
-⋮----
-// Resolve & cleanup deferred "connection attempt in progress" promise
-⋮----
-/**
-   * Called automatically once a connection is ready.
-   * - Some exchanges are ready immediately after the connections open.
-   * - Some exchanges send an event to confirm the connection is ready for us.
-   *
-   * This method is called to act when the connection is ready. Use `requireConnectionReadyConfirmation` to control how this is called.
-   */
-private async onWsReadyForEvents(wsKey: TWSKey)
-⋮----
-// Some websockets require an auth packet to be sent after opening the connection
-⋮----
-// Reconnect to topics known before it connected
-⋮----
-// Request sub to public topics, if any
-⋮----
-// Request sub to private topics, if auth on connect isn't needed
-⋮----
-/**
-   * Handle subscription to private topics _after_ authentication successfully completes asynchronously.
-   *
-   * Only used for exchanges that require auth before sending private topic subscription requests
-   */
-private onWsAuthenticated(wsKey: TWSKey, event: unknown)
-⋮----
-// Resolve & cleanup deferred "auth attempt in progress" promise
-⋮----
-// Remove before continuing, in case there's more requests queued
-⋮----
-private onWsPing(
-    event: unknown,
-    wsKey: TWSKey,
-    ws: WebSocketLike,
-    source: WsEventInternalSrc,
-  )
-⋮----
-private onWsPong(event: unknown, wsKey: TWSKey, source: WsEventInternalSrc)
-⋮----
-// Necessary when native heartbeats are used
-⋮----
-private async onWsMessage(
-    event: unknown,
-    wsKey: TWSKey,
-    ws: WebSocketLike,
-    didDecompress = false,
-  ): Promise<unknown>
-⋮----
-// console.log('onMessageRaw: ', (event as any).data);
-// any message can clear the pong timer - wouldn't get a message if the ws wasn't working
-⋮----
-// console.log(`raw event: `, { data, dataType, emittableEvents });
-⋮----
-// Other event types are automatically emitted here
-⋮----
-// this.logger.trace(
-//   `onWsMessage().emit(${emittable.eventType}).done()`,
-//   emittableFinalEvent,
-// );
-⋮----
-// this.logger.trace('Decompressed message event from buffer', {
-//   ...this.WS_LOGGER_CATEGORY,
-//   wsKey,
-//   decompressed,
-// });
-⋮----
-private onWsClose(event: unknown, wsKey: TWSKey)
-⋮----
-// unintentional close, attempt recovery
-⋮----
-// clean up any pending promises for this connection
-⋮----
-// this.clearTopicsPendingSubscriptions(wsKey, true, 'WS Closed');
-⋮----
-// intentional close - clean up
-// clean up any pending promises for this connection
-⋮----
-// This was an intentional close, delete all state for this connection, as if it never existed:
-⋮----
-private getWs(wsKey: TWSKey)
-⋮----
-private setWsState(wsKey: TWSKey, state: WsConnectionStateEnum)
-⋮----
-/**
-   * Promise-driven method to assert that a ws has successfully connected (will await until connection is open)
-   */
-protected async assertIsConnected(wsKey: TWSKey): Promise<unknown>
-⋮----
-// Already in progress? Await shared promise and retry
-⋮----
-// Start connection, it should automatically store/return a promise.
-⋮----
-/**
-   * Promise-driven method to assert that a ws has been successfully authenticated (will await until auth is confirmed)
-   */
-public async assertIsAuthenticated(wsKey: TWSKey): Promise<unknown>
-⋮----
-// Already in progress? Await shared promise and retry
-⋮----
-// Start authentication, it should automatically store/return a promise.
-
-================
-File: src/index.ts
-================
-
 
 ================
 File: src/WebsocketClient.ts
@@ -9888,437 +9672,220 @@ public validateOrderId(
   ): void
 
 ================
-File: src/lib/BaseRestClient.ts
+File: examples/Spot/WebSockets/wsAPI.ts
 ================
-/* eslint-disable @typescript-eslint/no-explicit-any */
-import axios, { AxiosRequestConfig, AxiosResponse, Method } from 'axios';
-⋮----
+/* eslint-disable @typescript-eslint/no-unused-vars */
 import {
-  configureHttpsKeepAlive,
-  DEFAULT_REQUEST_HEADERS,
-} from './https-agent.js';
-import { neverGuard } from './misc-util.js';
-import {
-  APIIDMain,
-  APIIDMainKey,
-  CustomFetchRequestInit,
-  GenericAPIResponse,
-  getBaseDomain,
-  getRestBaseUrl,
-  isEmptyObject,
-  REST_CLIENT_TYPE_ENUM,
-  RestClientOptions,
-  RestClientType,
-  serializeParams,
-} from './requestUtils.js';
-import {
-  checkWebCryptoAPISupported,
-  getSignKeyType,
-  SignAlgorithm,
-  SignEncodeMethod,
-  signMessage,
-  SignMessageOptions,
-} from './webCryptoAPI.js';
+  DefaultLogger,
+  LogParams,
+  WebsocketAPIClient,
+} from '../../../src/index.js';
 ⋮----
-function redactSignedUrl(url: string | undefined): string | undefined
+// Install from npm in your own project:
+// import { WebsocketAPIClient } from '@siebly/htx-api';
 ⋮----
-interface SignedRequest<
-  T extends object | undefined = object,
-  TReqData = object,
-  TReqQuery = object,
-> {
-  originalParams: T;
-  paramsWithSign?: T & { sign: string };
-  // all request params intended for request body (e.g. POST)
-  requestData?: TReqData;
-  // all params intended for request query string (e.g. GET)
-  requestQuery?: TReqQuery;
-  serializedParams: string;
-  sign: string;
-  queryParamsWithSign: string;
-  timestamp: number;
-  recvWindow: number;
-}
+// console.log('trace', ...params);
 ⋮----
-// all request params intended for request body (e.g. POST)
-⋮----
-// all params intended for request query string (e.g. GET)
-⋮----
-interface UnsignedRequest<T extends object | undefined = object> {
-  originalParams: T;
-  paramsWithSign: T;
-  queryParamsWithSign: undefined;
-}
-⋮----
-type SignMethod = 'htx';
+async function start()
 ⋮----
 /**
- * Some requests require some params to be in the query string and some in the body. Some even support passing params via headers.
- * This type anticipates these are possible in any combination.
+   * The WebsocketAPIClient is a typed REST-like wrapper for WS API
+   * request/response trading methods. It uses an embedded WebsocketClient for
+   * connection management and authentication.
+   */
+⋮----
+/**
+   * Optional: authenticate the spot trade websocket before the first request.
+   * The first WS API request will also connect/authenticate automatically.
+   */
+// await client.getWSClient().connectWSAPI(WS_KEY_MAP.spotTrade);
+⋮----
+/**
+   * These are live trading commands. Keep this false until the params below
+   * have been reviewed for your account, symbol, and order intent.
+   */
+⋮----
+//
+// Example of a custom order ID:
+// to make your own, always include the prefix:
+// 'client-order-id': `${client.getOrderIdPrefix()}${Date.now()}`,
+//
+// or to generate a new unique order ID:
+// 'client-order-id': client.generateNewOrderID(),
+//
+// Note: if you do use the client-order-id, it must be prefixed with `client.getOrderIdPrefix()` and unique. `client.generateNewOrderID()` is the recommended way to generate a unique order ID.
+// Do not store state in custom order IDs. They are best used as look-up keys for a local state cache.
+// For more guidance refer to the best practices on Siebly.io:
+// https://siebly.io/reference/glossary#custom-order-id
+
+================
+File: src/lib/websocket/websocket-util.ts
+================
+import { MessageEventLike } from '../../types/websockets/ws-events.js';
+import {
+  WebSocketBinaryData,
+  WebSocketLike,
+} from '../../types/websockets/ws-portable.js';
+import { WSTopic } from '../../types/websockets/ws-subscriptions.js';
+⋮----
+/** Spot Market Data */
+⋮----
+/** Spot high-frequency market data */
+⋮----
+/** Spot Account Events */
+⋮----
+/** Spot WS API */
+⋮----
+/**
+   * Linear futures public market data (`/linear-swap-ws`).
+   * 200 concurrent connections per IP per backend instance. No minute-level connect-rate limit.
+   * Over that cap the server returns error 4000. A connection with no ping for 25s is closed without notice.
+   */
+⋮----
+/** Linear futures account events */
+⋮----
+/** Linear futures WS API */
+⋮----
+/** V5 unified derivatives account events */
+⋮----
+/** This is used to differentiate between each of the available websocket streams. */
+export type WsKey = (typeof WS_KEY_MAP)[keyof typeof WS_KEY_MAP];
+⋮----
+export type WSOperation = 'subscribe' | 'unsubscribe';
+⋮----
+export type HtxWSNetwork = 'standard' | 'aws';
+⋮----
+/**
+ * Normalised internal format for a request on a topic, with optional parameters.
  *
- * The request builder will automatically handle where parameters should go.
+ * - Topic: the exchange topic string.
+ * - Payload: optional exchange-specific fields to merge into the request.
  */
-type ParamsInQueryBodyOrHeader = {
-  query?: object;
-  body?: object;
-  headers?: object;
-};
+export interface WSTopicRequest<
+  TWSTopic extends WSTopic = WSTopic,
+  TWSPayload = Record<string, unknown>,
+> {
+  topic: TWSTopic;
+  payload?: TWSPayload;
+}
 ⋮----
-// request: {
-//   url: response.config.url,
-//   method: response.config.method,
-//   data: response.config.data,
-//   headers: response.config.headers,
-// },
+/** Conveniently allow users to request either string topics or topic objects. */
+export type WSTopicRequestOrStringTopic<
+  TWSTopic extends WSTopic,
+  TWSPayload = Record<string, unknown>,
+> = WSTopicRequest<TWSTopic, TWSPayload> | string;
+⋮----
+export interface HTXSpotMarketWSRequest {
+  sub?: string | string[];
+  unsub?: string | string[];
+  req?: string;
+  id?: string | number;
+}
+⋮----
+export interface HTXSpotPrivateWSRequest {
+  action: 'sub' | 'unsub' | 'req' | 'ping' | 'pong';
+  ch?: string;
+  params?: Record<string, unknown>;
+  data?: Record<string, unknown>;
+}
+⋮----
+export interface HTXDerivativesWSRequest {
+  op: 'sub' | 'unsub' | 'req' | 'ping' | 'pong' | 'auth' | string;
+  cid?: string;
+  topic?: string;
+  data?: Record<string, unknown> | Record<string, unknown>[];
+  [key: string]: unknown;
+}
+⋮----
+export type HTXWSRequest =
+  | HTXSpotMarketWSRequest
+  | HTXSpotPrivateWSRequest
+  | HTXDerivativesWSRequest;
+⋮----
+export interface HTXSpotWSAPIRawRequest<
+  TOperation extends string = string,
+  TParams = unknown,
+> {
+  cid: string;
+  ch: TOperation;
+  params?: TParams;
+}
+⋮----
+export interface HTXDerivativesWSAPIRawRequest<
+  TOperation extends string = string,
+  TParams = unknown,
+> {
+  op: TOperation;
+  cid: string;
+  data?: TParams;
+}
+⋮----
+export type HTXWSAPIRawRequest =
+  | HTXSpotWSAPIRawRequest<string, unknown>
+  | HTXDerivativesWSAPIRawRequest<string, unknown>;
 ⋮----
 /**
- * Impure, mutates params to remove any values that have a key but are undefined.
+ * ws.terminate() is undefined in browsers.
+ * This only works in node.js, not in browsers.
+ * Does nothing if `ws` is undefined. Does nothing in browsers.
  */
-function deleteUndefinedValues(params?: any): void
+export function safeTerminateWs(
+  ws?: WebSocketLike | unknown,
+  fallbackToClose?: boolean,
+): boolean
 ⋮----
-export abstract class BaseRestClient
+export function isSpotWsKey(wsKey: WsKey): boolean
 ⋮----
-// A unique incrementing nonce
+export function isDerivativesWsKey(wsKey: WsKey): boolean
 ⋮----
-/** Defines the client type (affecting how requests & signatures behave) */
-abstract getClientType(): RestClientType;
+export function isPrivateWsKey(wsKey: WsKey): boolean
 ⋮----
-/**
-   * Create an instance of the REST client. Pass API credentials in the object in the first parameter.
-   * @param {RestClientOptions} [restClientOptions={}] options to configure REST API connectivity
-   * @param {AxiosRequestConfig} [networkOptions={}] HTTP networking options for axios
-   */
-constructor(
-    restClientOptions: RestClientOptions = {},
-    networkOptions: AxiosRequestConfig = {},
-  )
+export function isTradeWsKey(wsKey: WsKey): boolean
 ⋮----
-/** Throw errors if any request params are empty */
+export function isGzipWsKey(wsKey: WsKey): boolean
 ⋮----
-/** in ms == 5 minutes by default */
+export function getWsBaseUrl(wsKey: WsKey, network: HtxWSNetwork): string
 ⋮----
-/** inject custom request options based on axios specs - see axios docs for more guidance on AxiosRequestConfig: https://github.com/axios/axios#request-config */
+export function getWsUrl(wsKey: WsKey, network: HtxWSNetwork): string
 ⋮----
-// Check Web Crypto API support when credentials are provided
+export function getPromiseRefForWSAPIRequest(
+  wsKey: WsKey,
+  requestEvent: HTXWSAPIRawRequest,
+): string
 ⋮----
-// Throw if one of the 3 values is missing, but at least one of them is set
+export function getPromiseRefPrefixForWSAPIRequest(wsKey: WsKey): string
 ⋮----
-/**
-   * Generates a timestamp for signing API requests.
-   *
-   * This method can be overridden or customized using `customTimestampFn`
-   * to implement a custom timestamp synchronization mechanism.
-   * If no custom function is provided, it defaults to the current system time.
-   */
-private getSignTimestampMs(): number
+export function isBufferMessageEvent(
+  msg: unknown,
+): msg is MessageEventLike<WebSocketBinaryData>
 ⋮----
-private getNextRequestNonce(): string
+export function isBinaryLike(data: unknown): data is WebSocketBinaryData
 ⋮----
-private hasValidCredentials()
+export function binaryDataToUint8Array(
+  data: WebSocketBinaryData,
+): Uint8Array<ArrayBuffer>
 ⋮----
-setAccessToken(newAccessToken: string)
+export function bufferLooksLikeText(
+  data?: WebSocketBinaryData | null,
+): boolean
 ⋮----
-hasAccessToken(): boolean
+export async function decompressMessageEvent(
+  event: MessageEventLike<WebSocketBinaryData>,
+  format: WebSocketCompressionFormat = 'gzip',
+): Promise<MessageEventLike<string>>
 ⋮----
-protected get(endpoint: string, params?: object)
+start(controller)
 ⋮----
-// GET only supports params in the query string
+export type WebSocketCompressionFormat = 'deflate' | 'deflate-raw' | 'gzip';
 ⋮----
-protected post(endpoint: string, params?: ParamsInQueryBodyOrHeader)
+function isNodeBuffer(data: unknown): data is Uint8Array
 ⋮----
-protected getPrivate(endpoint: string, params?: object)
-⋮----
-// GET only supports params in the query string
-⋮----
-protected postPrivate(endpoint: string, params?: ParamsInQueryBodyOrHeader)
-⋮----
-protected deletePrivate(
-    endpoint: string,
-    params?: ParamsInQueryBodyOrHeader,
-  )
-⋮----
-protected putPrivate(endpoint: string, params?: ParamsInQueryBodyOrHeader)
-⋮----
-// protected patchPrivate(endpoint: string, params?: any) {
-protected patchPrivate(endpoint: string, params?: ParamsInQueryBodyOrHeader)
-⋮----
-/**
-   * @private Make a HTTP request to a specific endpoint. Private endpoint API calls are automatically signed.
-   */
-private async _call(
-    method: Method,
-    endpoint: string,
-    params?: ParamsInQueryBodyOrHeader,
-    isPublicApi?: boolean,
-  ): GenericAPIResponse
-⋮----
-// Sanity check to make sure it's only ever prefixed by one forward slash
-⋮----
-// Build a request and handle signature process
-⋮----
-// Await outside the response handler so caller-thrown fetch errors stay unchanged.
-⋮----
-/**
-           * Throw if response contains error (SPOT), e.g:
-           * {
-           *    status: 'error',
-           *    'err-code': 'api-signature-not-valid',
-           *    'err-msg': 'Signature not valid: API key has no permission [API Key没有权限]',
-           *    data: null
-           * }
-           */
-⋮----
-// const res = {
-//   result: 'error',
-//   error: 'authenticationError',
-//   serverTime: '2025-10-29T15:02:39.341Z',
-// };
-⋮----
-// futures exceptions, e.g.
-// data: {
-//   code: 403,
-//   msg: 'Incorrect signature method [错误的签名方法]',
-//   data: null,
-//   ts: 1775823398810
-// }
-// 6001, The Single-Asset Collateral mode is temporarily unavailable.
-⋮----
-// A successful batch request may contain both accepted and
-// rejected orders. Return the full response so callers can
-// handle data.success and data.errors independently.
-⋮----
-private async requestWithCustomFetch(
-    options: AxiosRequestConfig,
-  ): Promise<
-    Pick<AxiosResponse, 'data' | 'status' | 'statusText' | 'headers'>
-  >
-⋮----
-// Preserve text responses, including an empty body.
-⋮----
-/**
-   * @private generic handler to parse request exceptions
-   */
-parseException(e: any, requestParams: any): unknown
-⋮----
-// Something happened in setting up the request that triggered an error
-⋮----
-// request made but no response received
-⋮----
-// The request was made and the server responded with a status code
-// that falls out of the range of 2xx
-⋮----
-// console.error('err: ', response?.data);
-⋮----
-// Prevent credentials from leaking into error messages
-⋮----
-private async signMessage(
-    paramsStr: string,
-    secret: string,
-    method: SignEncodeMethod,
-    algorithm: SignAlgorithm,
-    options?: SignMessageOptions,
-  ): Promise<string>
-⋮----
-/**
-   * @private sign request and set recv window
-   */
-private async signRequest<
-    T extends ParamsInQueryBodyOrHeader | undefined = object,
-  >(
-    domain: string,
-    data: T,
-    endpoint: string,
-    method: Method,
-    signMethod: SignMethod,
-  ): Promise<SignedRequest<T>>
-⋮----
-// Don't prefix with ? as part of sign. Prefix after sign
-⋮----
-// Array values are repeated into key value pairs
-// E.g. orderIds:[1,2] becomes orderIds=1&orderIds=2
-⋮----
-// const isFuturesRequest =
-//   clientType === REST_CLIENT_TYPE_ENUM.futures ||
-//   clientType === REST_CLIENT_TYPE_ENUM.futuresAWS ||
-//   clientType === REST_CLIENT_TYPE_ENUM.futuresAlt1;
-⋮----
-// const isSpotRequest =
-//   clientType === REST_CLIENT_TYPE_ENUM.spot ||
-//   clientType === REST_CLIENT_TYPE_ENUM.spotAWS;
-⋮----
-// The 'timestamp' should be formated as 'YYYY-MM-DDThh:mm:ss' // and URL encoded.
-⋮----
-.split('.')[0]; // Remove milliseconds from ISO string
-⋮----
-// HTX spot signs auth params plus GET query params. POST body stays unsigned.
-⋮----
-// // Only sign when no access token is provided
-// if (!this.hasAccessToken()) {
-//   try {
-//     const signMessageInput =
-//       endpoint + (await hashMessage(signInput, 'binary', 'SHA-256'));
-⋮----
-//     // node:crypto equivalent
-//     // const sign = createHmac(
-//     //   'sha512',
-//     //   Buffer.from(this.apiSecret!, 'base64'),
-//     // )
-//     //   .update(signMessage, 'binary')
-//     //   .digest('base64');
-⋮----
-//     const sign = await this.signMessage(
-//       signMessageInput,
-//       this.apiSecret!,
-//       'base64',
-//       'SHA-512',
-//       {
-//         isSecretB64Encoded: true,
-//         isInputBinaryString: true,
-//       },
-//     );
-⋮----
-//     res.sign = sign;
-//   } catch (error) {
-//     // Check if this is a base64 decoding error (invalid API credentials)
-//     if (
-//       error instanceof Error &&
-//       (error.name === 'InvalidCharacterError' ||
-//         error.message?.includes('Invalid character'))
-//     ) {
-//       const credentialError = new Error(
-//         'Failed to sign request: Invalid API credentials detected.\n\n' +
-//           '⚠️  PLEASE CHECK YOUR API KEY AND SECRET:\n' +
-//           '   - Ensure your API Secret is a valid base64-encoded string\n' +
-//           '   - HTX provides API secrets in base64 format\n\n' +
-//           `Original error: ${error.message}\n` +
-//           `Stack trace: ${error.stack}`,
-//       );
-//       credentialError.name = 'InvalidCredentialsError';
-//       throw credentialError;
-//     }
-//     // Re-throw other errors as-is
-//     throw error;
-//   }
-// }
-⋮----
-private async prepareSignParams<TParams extends object | undefined>(
-    domain: string,
-    method: Method,
-    endpoint: string,
-    signMethod: SignMethod,
-    params?: TParams,
-    isPublicApi?: true,
-  ): Promise<UnsignedRequest<TParams>>;
-⋮----
-private async prepareSignParams<TParams extends object | undefined>(
-    domain: string,
-    method: Method,
-    endpoint: string,
-    signMethod: SignMethod,
-    params?: TParams,
-    isPublicApi?: false | undefined,
-  ): Promise<SignedRequest<TParams>>;
-⋮----
-private async prepareSignParams<TParams extends object | undefined>(
-    domain: string,
-    method: Method,
-    endpoint: string,
-    signMethod: SignMethod,
-    params?: TParams,
-    isPublicApi?: boolean,
-  )
-⋮----
-/** Returns an axios request object. Handles signing process automatically if this is a private API call */
-private async buildRequest(
-    method: Method,
-    endpoint: string,
-    domain: string,
-    url: string,
-    params?: ParamsInQueryBodyOrHeader,
-    isPublicApi?: boolean,
-  ): Promise<AxiosRequestConfig>
-⋮----
-// console.log('signResult->pre', {
-//   url,
-//   method,
-//   endpoint,
-//   params,
-//   isPublicApi,
-// });
-⋮----
-// console.log('signResult', signResult);
-⋮----
-// spot: https://www.htx.com/en-us/opend/newApiPages/?id=419
-/**
-         * All params go in query string. E.g. these params:
-         * AccessKeyId=e2xxxxxx-99xxxxxx-84xxxxxx-7xxxx
-         * order-id=1234567890
-         * SignatureMethod=Ed25519
-         * SignatureVersion=2
-         * Timestamp=2017-05-11T15%3A19%3A30
-         *
-         * Become:
-         * https://api.huobi.pro/v1/order/orders?AccessKeyId=e2xxxxxx-99xxxxxx-84xxxxxx-7xxxx&order-id=1234567890&SignatureMethod=Ed25519&SignatureVersion=2&Timestamp=2017-05-11T15%3A19%3A30&Signature=4F65x5A2bLyMWVQj3Aqp%2BB4w%2BivaA7n5Oi2SuYtCJ9o%3D
-         *
-         * Ed25519 or HmacSHA256
-         *
-         * - GET request: All parameters are included in URL, and do not carry body(content-length>0), in otherwise will return 403 error code.
-         * - POST request: All parameters are formatted as JSON and put int the request body
-         *
-         * Rate limit headers, TODO: It is suggested to read HTTP Header X-HB-RateLimit-Requests-Remain and X-HB-RateLimit-Requests-Expire to get the remaining count of request and the expire time for current rate limit time window, then you can adjust the API access rate dynamically.
-         * The new version rate limit is applied on UID basis, which means, the overall access rate, from all API keys under same UID, to single endpoint, shouldn’t exceed the rate limit applied on that endpoint.
-         */
-⋮----
-// 'API-Key': this.apiKey,
-// 'API-Sign': signResult.sign,
-⋮----
-// GET With signature: https://github.com/HuobiRDCenter/huobi_Python/blob/master/huobi/connection/restapi_sync_client.py#L57
-⋮----
-// console.log('signParams for GET WITH SIGN: ', signResult);
-⋮----
-// GET, No signature: https://github.com/HuobiRDCenter/huobi_Python/blob/master/huobi/connection/restapi_sync_client.py#L44
-⋮----
-// spot: https://www.htx.com/en-us/opend/newApiPages/?id=419
-/**
-         * All params go in query string. E.g. these params:
-         * AccessKeyId=e2xxxxxx-99xxxxxx-84xxxxxx-7xxxx
-         * order-id=1234567890
-         * SignatureMethod=Ed25519
-         * SignatureVersion=2
-         * Timestamp=2017-05-11T15%3A19%3A30
-         *
-         * Become:
-         * https://api.huobi.pro/v1/order/orders?AccessKeyId=e2xxxxxx-99xxxxxx-84xxxxxx-7xxxx&order-id=1234567890&SignatureMethod=Ed25519&SignatureVersion=2&Timestamp=2017-05-11T15%3A19%3A30&Signature=4F65x5A2bLyMWVQj3Aqp%2BB4w%2BivaA7n5Oi2SuYtCJ9o%3D
-         *
-         * Ed25519 or HmacSHA256
-         *
-         * - GET request: All parameters are included in URL, and do not carry body(content-length>0), in otherwise will return 403 error code.
-         * - POST request: All parameters are formatted as JSON and put int the request body
-         *
-         * Rate limit headers, TODO: It is suggested to read HTTP Header X-HB-RateLimit-Requests-Remain and X-HB-RateLimit-Requests-Expire to get the remaining count of request and the expire time for current rate limit time window, then you can adjust the API access rate dynamically.
-         * The new version rate limit is applied on UID basis, which means, the overall access rate, from all API keys under same UID, to single endpoint, shouldn’t exceed the rate limit applied on that endpoint.
-         */
-⋮----
-// 'API-Key': this.apiKey,
-// 'API-Sign': signResult.sign,
-⋮----
-// if (method === 'GET') {
-//   signHeaders = {
-//     ...signHeaders,
-//     // GET With signature: https://github.com/HuobiRDCenter/huobi_Python/blob/master/huobi/connection/restapi_sync_client.py#L57
-//     'Content-Type': 'application/x-www-form-urlencoded',
-//   };
-//   // console.log('signParams for GET WITH SIGN: ', signResult);
-//   break;
-// }
-⋮----
-// if (method === 'POST') {
-//   signHeaders = {
-//     ...signHeaders,
-//     // GET, No signature: https://github.com/HuobiRDCenter/huobi_Python/blob/master/huobi/connection/restapi_sync_client.py#L44
-//     'Content-Type': 'application/json',
-//   };
-// }
+Buffer?:
+
+================
+File: src/index.ts
+================
+
 
 ================
 File: src/lib/requestUtils.ts
@@ -13327,6 +12894,482 @@ export interface SpotUniversalTransferRecord {
   to_asset_type?: string;
   transfer_time?: number;
 }
+
+================
+File: .gitignore
+================
+!.gitkeep
+.DS_Store
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+lerna-debug.log*
+report.[0-9]*.[0-9]*.[0-9]*.[0-9]*.json
+pids
+*.pid
+*.seed
+*.pid.lock
+node_modules/
+.npm
+.eslintcache
+.node_repl_history
+*.tgz
+.yarn-integrity
+.env
+.env.test
+.cache
+dist
+bundleReport.html
+.history/
+examples/ignoreme
+localtest.sh
+repomix.sh
+doc
+.cursor/
+futuresOrder2.ts
+.vscode/
+WSWIP.md
+.tmp-packed*
+
+================
+File: src/lib/BaseRestClient.ts
+================
+/* eslint-disable @typescript-eslint/no-explicit-any */
+import axios, { AxiosRequestConfig, AxiosResponse, Method } from 'axios';
+⋮----
+import {
+  configureHttpsKeepAlive,
+  DEFAULT_REQUEST_HEADERS,
+} from './https-agent.js';
+import { neverGuard } from './misc-util.js';
+import {
+  APIIDMain,
+  APIIDMainKey,
+  CustomFetchRequestInit,
+  GenericAPIResponse,
+  getBaseDomain,
+  getRestBaseUrl,
+  isEmptyObject,
+  REST_CLIENT_TYPE_ENUM,
+  RestClientOptions,
+  RestClientType,
+  serializeParams,
+} from './requestUtils.js';
+import {
+  checkWebCryptoAPISupported,
+  getSignKeyType,
+  SignAlgorithm,
+  SignEncodeMethod,
+  signMessage,
+  SignMessageOptions,
+} from './webCryptoAPI.js';
+⋮----
+function redactSignedUrl(url: string | undefined): string | undefined
+⋮----
+interface SignedRequest<
+  T extends object | undefined = object,
+  TReqData = object,
+  TReqQuery = object,
+> {
+  originalParams: T;
+  paramsWithSign?: T & { sign: string };
+  // all request params intended for request body (e.g. POST)
+  requestData?: TReqData;
+  // all params intended for request query string (e.g. GET)
+  requestQuery?: TReqQuery;
+  serializedParams: string;
+  sign: string;
+  queryParamsWithSign: string;
+  timestamp: number;
+  recvWindow: number;
+}
+⋮----
+// all request params intended for request body (e.g. POST)
+⋮----
+// all params intended for request query string (e.g. GET)
+⋮----
+interface UnsignedRequest<T extends object | undefined = object> {
+  originalParams: T;
+  paramsWithSign: T;
+  queryParamsWithSign: undefined;
+}
+⋮----
+type SignMethod = 'htx';
+⋮----
+/**
+ * Some requests require some params to be in the query string and some in the body. Some even support passing params via headers.
+ * This type anticipates these are possible in any combination.
+ *
+ * The request builder will automatically handle where parameters should go.
+ */
+type ParamsInQueryBodyOrHeader = {
+  query?: object;
+  body?: object;
+  headers?: object;
+};
+⋮----
+// request: {
+//   url: response.config.url,
+//   method: response.config.method,
+//   data: response.config.data,
+//   headers: response.config.headers,
+// },
+⋮----
+/**
+ * Impure, mutates params to remove any values that have a key but are undefined.
+ */
+function deleteUndefinedValues(params?: any): void
+⋮----
+export abstract class BaseRestClient
+⋮----
+// A unique incrementing nonce
+⋮----
+/** Defines the client type (affecting how requests & signatures behave) */
+abstract getClientType(): RestClientType;
+⋮----
+/**
+   * Create an instance of the REST client. Pass API credentials in the object in the first parameter.
+   * @param {RestClientOptions} [restClientOptions={}] options to configure REST API connectivity
+   * @param {AxiosRequestConfig} [networkOptions={}] HTTP networking options for axios
+   */
+constructor(
+    restClientOptions: RestClientOptions = {},
+    networkOptions: AxiosRequestConfig = {},
+  )
+⋮----
+/** Throw errors if any request params are empty */
+⋮----
+/** in ms == 5 minutes by default */
+⋮----
+/** inject custom request options based on axios specs - see axios docs for more guidance on AxiosRequestConfig: https://github.com/axios/axios#request-config */
+⋮----
+// Check Web Crypto API support when credentials are provided
+⋮----
+// Throw if one of the 3 values is missing, but at least one of them is set
+⋮----
+/**
+   * Generates a timestamp for signing API requests.
+   *
+   * This method can be overridden or customized using `customTimestampFn`
+   * to implement a custom timestamp synchronization mechanism.
+   * If no custom function is provided, it defaults to the current system time.
+   */
+private getSignTimestampMs(): number
+⋮----
+private getNextRequestNonce(): string
+⋮----
+private hasValidCredentials()
+⋮----
+setAccessToken(newAccessToken: string)
+⋮----
+hasAccessToken(): boolean
+⋮----
+protected get(endpoint: string, params?: object)
+⋮----
+// GET only supports params in the query string
+⋮----
+protected post(endpoint: string, params?: ParamsInQueryBodyOrHeader)
+⋮----
+protected getPrivate(endpoint: string, params?: object)
+⋮----
+// GET only supports params in the query string
+⋮----
+protected postPrivate(endpoint: string, params?: ParamsInQueryBodyOrHeader)
+⋮----
+protected deletePrivate(
+    endpoint: string,
+    params?: ParamsInQueryBodyOrHeader,
+  )
+⋮----
+protected putPrivate(endpoint: string, params?: ParamsInQueryBodyOrHeader)
+⋮----
+// protected patchPrivate(endpoint: string, params?: any) {
+protected patchPrivate(endpoint: string, params?: ParamsInQueryBodyOrHeader)
+⋮----
+/**
+   * @private Make a HTTP request to a specific endpoint. Private endpoint API calls are automatically signed.
+   */
+private async _call(
+    method: Method,
+    endpoint: string,
+    params?: ParamsInQueryBodyOrHeader,
+    isPublicApi?: boolean,
+  ): GenericAPIResponse
+⋮----
+// Sanity check to make sure it's only ever prefixed by one forward slash
+⋮----
+// Build a request and handle signature process
+⋮----
+// Await outside the response handler so caller-thrown fetch errors stay unchanged.
+⋮----
+/**
+           * Throw if response contains error (SPOT), e.g:
+           * {
+           *    status: 'error',
+           *    'err-code': 'api-signature-not-valid',
+           *    'err-msg': 'Signature not valid: API key has no permission [API Key没有权限]',
+           *    data: null
+           * }
+           */
+⋮----
+// const res = {
+//   result: 'error',
+//   error: 'authenticationError',
+//   serverTime: '2025-10-29T15:02:39.341Z',
+// };
+⋮----
+// futures exceptions, e.g.
+// data: {
+//   code: 403,
+//   msg: 'Incorrect signature method [错误的签名方法]',
+//   data: null,
+//   ts: 1775823398810
+// }
+// 6001, The Single-Asset Collateral mode is temporarily unavailable.
+⋮----
+// A successful batch request may contain both accepted and
+// rejected orders. Return the full response so callers can
+// handle data.success and data.errors independently.
+⋮----
+private async requestWithCustomFetch(
+    options: AxiosRequestConfig,
+  ): Promise<
+    Pick<AxiosResponse, 'data' | 'status' | 'statusText' | 'headers'>
+  >
+⋮----
+// Preserve text responses, including an empty body.
+⋮----
+/**
+   * @private generic handler to parse request exceptions
+   */
+parseException(e: any, requestParams: any): unknown
+⋮----
+// Something happened in setting up the request that triggered an error
+⋮----
+// Preserve non-axios values thrown by response parsing or custom adapters.
+⋮----
+// request made but no response received
+⋮----
+// The request was made and the server responded with a status code
+// that falls out of the range of 2xx
+⋮----
+// console.error('err: ', response?.data);
+⋮----
+// Prevent credentials from leaking into error messages
+⋮----
+private getDiagnosticRequestOptions()
+⋮----
+// Exclude credentials, URLs, headers, custom signers, and unknown options.
+⋮----
+private async signMessage(
+    paramsStr: string,
+    secret: string,
+    method: SignEncodeMethod,
+    algorithm: SignAlgorithm,
+    options?: SignMessageOptions,
+  ): Promise<string>
+⋮----
+/**
+   * @private sign request and set recv window
+   */
+private async signRequest<
+    T extends ParamsInQueryBodyOrHeader | undefined = object,
+  >(
+    domain: string,
+    data: T,
+    endpoint: string,
+    method: Method,
+    signMethod: SignMethod,
+  ): Promise<SignedRequest<T>>
+⋮----
+// Don't prefix with ? as part of sign. Prefix after sign
+⋮----
+// Array values are repeated into key value pairs
+// E.g. orderIds:[1,2] becomes orderIds=1&orderIds=2
+⋮----
+// const isFuturesRequest =
+//   clientType === REST_CLIENT_TYPE_ENUM.futures ||
+//   clientType === REST_CLIENT_TYPE_ENUM.futuresAWS ||
+//   clientType === REST_CLIENT_TYPE_ENUM.futuresAlt1;
+⋮----
+// const isSpotRequest =
+//   clientType === REST_CLIENT_TYPE_ENUM.spot ||
+//   clientType === REST_CLIENT_TYPE_ENUM.spotAWS;
+⋮----
+// The 'timestamp' should be formated as 'YYYY-MM-DDThh:mm:ss' // and URL encoded.
+⋮----
+.split('.')[0]; // Remove milliseconds from ISO string
+⋮----
+// HTX spot signs auth params plus GET query params. POST body stays unsigned.
+⋮----
+// // Only sign when no access token is provided
+// if (!this.hasAccessToken()) {
+//   try {
+//     const signMessageInput =
+//       endpoint + (await hashMessage(signInput, 'binary', 'SHA-256'));
+⋮----
+//     // node:crypto equivalent
+//     // const sign = createHmac(
+//     //   'sha512',
+//     //   Buffer.from(this.apiSecret!, 'base64'),
+//     // )
+//     //   .update(signMessage, 'binary')
+//     //   .digest('base64');
+⋮----
+//     const sign = await this.signMessage(
+//       signMessageInput,
+//       this.apiSecret!,
+//       'base64',
+//       'SHA-512',
+//       {
+//         isSecretB64Encoded: true,
+//         isInputBinaryString: true,
+//       },
+//     );
+⋮----
+//     res.sign = sign;
+//   } catch (error) {
+//     // Check if this is a base64 decoding error (invalid API credentials)
+//     if (
+//       error instanceof Error &&
+//       (error.name === 'InvalidCharacterError' ||
+//         error.message?.includes('Invalid character'))
+//     ) {
+//       const credentialError = new Error(
+//         'Failed to sign request: Invalid API credentials detected.\n\n' +
+//           '⚠️  PLEASE CHECK YOUR API KEY AND SECRET:\n' +
+//           '   - Ensure your API Secret is a valid base64-encoded string\n' +
+//           '   - HTX provides API secrets in base64 format\n\n' +
+//           `Original error: ${error.message}\n` +
+//           `Stack trace: ${error.stack}`,
+//       );
+//       credentialError.name = 'InvalidCredentialsError';
+//       throw credentialError;
+//     }
+//     // Re-throw other errors as-is
+//     throw error;
+//   }
+// }
+⋮----
+private async prepareSignParams<TParams extends object | undefined>(
+    domain: string,
+    method: Method,
+    endpoint: string,
+    signMethod: SignMethod,
+    params?: TParams,
+    isPublicApi?: true,
+  ): Promise<UnsignedRequest<TParams>>;
+⋮----
+private async prepareSignParams<TParams extends object | undefined>(
+    domain: string,
+    method: Method,
+    endpoint: string,
+    signMethod: SignMethod,
+    params?: TParams,
+    isPublicApi?: false | undefined,
+  ): Promise<SignedRequest<TParams>>;
+⋮----
+private async prepareSignParams<TParams extends object | undefined>(
+    domain: string,
+    method: Method,
+    endpoint: string,
+    signMethod: SignMethod,
+    params?: TParams,
+    isPublicApi?: boolean,
+  )
+⋮----
+/** Returns an axios request object. Handles signing process automatically if this is a private API call */
+private async buildRequest(
+    method: Method,
+    endpoint: string,
+    domain: string,
+    url: string,
+    params?: ParamsInQueryBodyOrHeader,
+    isPublicApi?: boolean,
+  ): Promise<AxiosRequestConfig>
+⋮----
+// console.log('signResult->pre', {
+//   url,
+//   method,
+//   endpoint,
+//   params,
+//   isPublicApi,
+// });
+⋮----
+// console.log('signResult', signResult);
+⋮----
+// spot: https://www.htx.com/en-us/opend/newApiPages/?id=419
+/**
+         * All params go in query string. E.g. these params:
+         * AccessKeyId=e2xxxxxx-99xxxxxx-84xxxxxx-7xxxx
+         * order-id=1234567890
+         * SignatureMethod=Ed25519
+         * SignatureVersion=2
+         * Timestamp=2017-05-11T15%3A19%3A30
+         *
+         * Become:
+         * https://api.huobi.pro/v1/order/orders?AccessKeyId=e2xxxxxx-99xxxxxx-84xxxxxx-7xxxx&order-id=1234567890&SignatureMethod=Ed25519&SignatureVersion=2&Timestamp=2017-05-11T15%3A19%3A30&Signature=4F65x5A2bLyMWVQj3Aqp%2BB4w%2BivaA7n5Oi2SuYtCJ9o%3D
+         *
+         * Ed25519 or HmacSHA256
+         *
+         * - GET request: All parameters are included in URL, and do not carry body(content-length>0), in otherwise will return 403 error code.
+         * - POST request: All parameters are formatted as JSON and put int the request body
+         *
+         * Rate limit headers, TODO: It is suggested to read HTTP Header X-HB-RateLimit-Requests-Remain and X-HB-RateLimit-Requests-Expire to get the remaining count of request and the expire time for current rate limit time window, then you can adjust the API access rate dynamically.
+         * The new version rate limit is applied on UID basis, which means, the overall access rate, from all API keys under same UID, to single endpoint, shouldn’t exceed the rate limit applied on that endpoint.
+         */
+⋮----
+// 'API-Key': this.apiKey,
+// 'API-Sign': signResult.sign,
+⋮----
+// GET With signature: https://github.com/HuobiRDCenter/huobi_Python/blob/master/huobi/connection/restapi_sync_client.py#L57
+⋮----
+// console.log('signParams for GET WITH SIGN: ', signResult);
+⋮----
+// GET, No signature: https://github.com/HuobiRDCenter/huobi_Python/blob/master/huobi/connection/restapi_sync_client.py#L44
+⋮----
+// spot: https://www.htx.com/en-us/opend/newApiPages/?id=419
+/**
+         * All params go in query string. E.g. these params:
+         * AccessKeyId=e2xxxxxx-99xxxxxx-84xxxxxx-7xxxx
+         * order-id=1234567890
+         * SignatureMethod=Ed25519
+         * SignatureVersion=2
+         * Timestamp=2017-05-11T15%3A19%3A30
+         *
+         * Become:
+         * https://api.huobi.pro/v1/order/orders?AccessKeyId=e2xxxxxx-99xxxxxx-84xxxxxx-7xxxx&order-id=1234567890&SignatureMethod=Ed25519&SignatureVersion=2&Timestamp=2017-05-11T15%3A19%3A30&Signature=4F65x5A2bLyMWVQj3Aqp%2BB4w%2BivaA7n5Oi2SuYtCJ9o%3D
+         *
+         * Ed25519 or HmacSHA256
+         *
+         * - GET request: All parameters are included in URL, and do not carry body(content-length>0), in otherwise will return 403 error code.
+         * - POST request: All parameters are formatted as JSON and put int the request body
+         *
+         * Rate limit headers, TODO: It is suggested to read HTTP Header X-HB-RateLimit-Requests-Remain and X-HB-RateLimit-Requests-Expire to get the remaining count of request and the expire time for current rate limit time window, then you can adjust the API access rate dynamically.
+         * The new version rate limit is applied on UID basis, which means, the overall access rate, from all API keys under same UID, to single endpoint, shouldn’t exceed the rate limit applied on that endpoint.
+         */
+⋮----
+// 'API-Key': this.apiKey,
+// 'API-Sign': signResult.sign,
+⋮----
+// if (method === 'GET') {
+//   signHeaders = {
+//     ...signHeaders,
+//     // GET With signature: https://github.com/HuobiRDCenter/huobi_Python/blob/master/huobi/connection/restapi_sync_client.py#L57
+//     'Content-Type': 'application/x-www-form-urlencoded',
+//   };
+//   // console.log('signParams for GET WITH SIGN: ', signResult);
+//   break;
+// }
+⋮----
+// if (method === 'POST') {
+//   signHeaders = {
+//     ...signHeaders,
+//     // GET, No signature: https://github.com/HuobiRDCenter/huobi_Python/blob/master/huobi/connection/restapi_sync_client.py#L44
+//     'Content-Type': 'application/json',
+//   };
+// }
 
 ================
 File: src/types/response/futures.types.ts
@@ -17343,43 +17386,6 @@ export interface FuturesCopyTraderApikey {
   perm: string[];
   ts: string;
 }
-
-================
-File: .gitignore
-================
-!.gitkeep
-.DS_Store
-*.log
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-lerna-debug.log*
-report.[0-9]*.[0-9]*.[0-9]*.[0-9]*.json
-pids
-*.pid
-*.seed
-*.pid.lock
-node_modules/
-.npm
-.eslintcache
-.node_repl_history
-*.tgz
-.yarn-integrity
-.env
-.env.test
-.cache
-dist
-bundleReport.html
-.history/
-examples/ignoreme
-localtest.sh
-repomix.sh
-doc
-.cursor/
-futuresOrder2.ts
-.vscode/
-WSWIP.md
-.tmp-packed*
 
 ================
 File: src/SpotClient.ts
@@ -23115,6 +23121,8 @@ const workerClient = new SpotClient({
 For authenticated requests, add `apiKey` and `apiSecret` from your server-side environment to the same options object. A wrapper can supply its own `signal` or `cache: 'no-store'` setting.
 
 Axios-only request options, adapters, agents, and interceptors are not applied in this mode. The `timeout` in the second constructor argument is supported through `AbortSignal.timeout()` when the runtime provides it. Responses and HTTP/API errors use the same SDK parsing as axios; errors thrown by your fetch function pass through unchanged. Binary and multipart request bodies are unsupported with `customFetch`; use the default axios transport for those endpoints.
+
+Runtime transport headers (e.g. User-Agent, Accept-Encoding) can differ between axios and fetch.
 
 The structural `CustomFetch`, `CustomFetchRequestInit`, and `CustomFetchResponse` types are exported from the package. Where a WebSocket client uses REST options, pass `customFetch` inside `restOptions`; it does not change the WebSocket transport.
 
