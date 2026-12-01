@@ -1,4 +1,4 @@
-# Node.js & JavaScript SDK for HTX REST APIs & WebSockets
+# Node.js & JavaScript SDK for HTX (formerly Huobi) REST APIs & WebSockets
 
 [![Build & Test](https://github.com/sieblyio/htx-api/actions/workflows/e2etest.yml/badge.svg?branch=main)](https://github.com/sieblyio/htx-api/actions/workflows/e2etest.yml)
 [![npm version](https://img.shields.io/npm/v/%40siebly%2Fhtx-api)][1]
@@ -19,7 +19,7 @@
 
 [1]: https://www.npmjs.com/package/@siebly/htx-api
 
-Complete & robust JavaScript & Node.js SDK for the HTX REST APIs and WebSockets.
+Complete & robust JavaScript & Node.js SDK for the HTX (formerly Huobi) REST APIs and WebSockets.
 
 Take a look at our dedicated [HTX API quickstart guides for major frameworks and JavaScript runtimes](#frameworks--quickstart-guides).
 
