@@ -538,8 +538,18 @@ export abstract class BaseRestClient {
         throw e.message;
       }
 
+      // Preserve non-axios values thrown by response parsing or custom adapters.
+      if (!axios.isAxiosError(e)) {
+        throw e;
+      }
+
       // request made but no response received
-      throw e;
+      throw Object.assign(new Error(redactSignedUrl(e.message)), {
+        code: e.code,
+        name: e.name,
+        stack: redactSignedUrl(e.stack),
+        requestOptions: this.getDiagnosticRequestOptions(),
+      });
     }
 
     // The request was made and the server responded with a status code
@@ -561,6 +571,16 @@ export abstract class BaseRestClient {
         apiPassphrase: OMITTED_FROM_ERROR,
       },
       requestParams,
+    };
+  }
+
+  private getDiagnosticRequestOptions() {
+    // Exclude credentials, URLs, headers, custom signers, and unknown options.
+    return {
+      strictParamValidation: this.options.strictParamValidation,
+      parseExceptions: this.options.parseExceptions,
+      keepAlive: this.options.keepAlive,
+      keepAliveMsecs: this.options.keepAliveMsecs,
     };
   }
 

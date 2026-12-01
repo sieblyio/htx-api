@@ -584,6 +584,8 @@ For authenticated requests, add `apiKey` and `apiSecret` from your server-side e
 
 Axios-only request options, adapters, agents, and interceptors are not applied in this mode. The `timeout` in the second constructor argument is supported through `AbortSignal.timeout()` when the runtime provides it. Responses and HTTP/API errors use the same SDK parsing as axios; errors thrown by your fetch function pass through unchanged. Binary and multipart request bodies are unsupported with `customFetch`; use the default axios transport for those endpoints.
 
+Runtime transport headers (e.g. User-Agent, Accept-Encoding) can differ between axios and fetch.
+
 The structural `CustomFetch`, `CustomFetchRequestInit`, and `CustomFetchResponse` types are exported from the package. Where a WebSocket client uses REST options, pass `customFetch` inside `restOptions`; it does not change the WebSocket transport.
 
 ## Browser/Frontend Usage
