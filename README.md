@@ -567,26 +567,26 @@ In rare situations, you may want to see the raw HTTP requests being built as wel
 
 ## Edge runtimes / native fetch (optional)
 
-Set `customFetch` in the REST client options to use native fetch or your own fetch-compatible wrapper. Both `SpotClient` and `FuturesClient` support it. The default transport remains axios.
+Set `customFetchFn` in the REST client options to use native fetch or your own fetch-compatible wrapper. Both `SpotClient` and `FuturesClient` support it. The default transport remains axios.
 
 ```typescript
 import { SpotClient } from '@siebly/htx-api';
 
-const client = new SpotClient({ customFetch: fetch });
+const client = new SpotClient({ customFetchFn: fetch });
 
 // Cloudflare Workers with a service binding / egress fetcher:
 const workerClient = new SpotClient({
-  customFetch: (url, init) => env.MY_FETCHER.fetch(url, init),
+  customFetchFn: (url, init) => env.MY_FETCHER.fetch(url, init),
 });
 ```
 
 For authenticated requests, add `apiKey` and `apiSecret` from your server-side environment to the same options object. A wrapper can supply its own `signal` or `cache: 'no-store'` setting.
 
-Axios-only request options, adapters, agents, and interceptors are not applied in this mode. The `timeout` in the second constructor argument is supported through `AbortSignal.timeout()` when the runtime provides it. Responses and HTTP/API errors use the same SDK parsing as axios; errors thrown by your fetch function pass through unchanged. Binary and multipart request bodies are unsupported with `customFetch`; use the default axios transport for those endpoints.
+Axios-only request options, adapters, agents, and interceptors are not applied in this mode. The `timeout` in the second constructor argument is supported through `AbortSignal.timeout()` when the runtime provides it. Responses and HTTP/API errors use the same SDK parsing as axios; errors thrown by your fetch function pass through unchanged. Binary and multipart request bodies are unsupported with `customFetchFn`; use the default axios transport for those endpoints.
 
 Runtime transport headers (e.g. User-Agent, Accept-Encoding) can differ between axios and fetch.
 
-The structural `CustomFetch`, `CustomFetchRequestInit`, and `CustomFetchResponse` types are exported from the package. Where a WebSocket client uses REST options, pass `customFetch` inside `restOptions`; it does not change the WebSocket transport.
+The structural `CustomFetch`, `CustomFetchRequestInit`, and `CustomFetchResponse` types are exported from the package. Where a WebSocket client uses REST options, pass `customFetchFn` inside `restOptions`; it does not change the WebSocket transport.
 
 ## Browser/Frontend Usage
 
