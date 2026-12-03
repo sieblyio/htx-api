@@ -9888,254 +9888,6 @@ File: src/index.ts
 
 
 ================
-File: src/lib/requestUtils.ts
-================
-/* eslint-disable @typescript-eslint/no-explicit-any */
-⋮----
-import {
-  OrderIdProperty,
-  SpotOrderIdProperty,
-} from '../types/response/shared.types.js';
-import {
-  HTXWSAPIRequest,
-  WSAPIDerivativesOperation,
-  WSAPISpotOperation,
-} from '../types/websockets/ws-api.js';
-import {
-  isDerivativesWSAPIRequest,
-  isSpotWSAPIRequest,
-} from './websocket/type-guards.js';
-import { WS_KEY_MAP, WsKey } from './websocket/websocket-util.js';
-⋮----
-/**
- * Used to switch how authentication/requests work under the hood
- */
-⋮----
-/** Spot */
-⋮----
-/** Spot AWS */
-⋮----
-/**
-   * Futures Cloudflare CDN (default for futures clients)
-   */
-⋮----
-/**
-   * Futures
-   *
-   * If you can't connect "https://api.hbdm.com", please use "https://api.btcgateway.pro" for debug purpose. If your server is deployed in AWS, we recommend using "https://api.hbdm.vn".
-   */
-⋮----
-/**
-   * Futures AWS CDN
-   */
-⋮----
-export type RestClientType =
-  (typeof REST_CLIENT_TYPE_ENUM)[keyof typeof REST_CLIENT_TYPE_ENUM];
-⋮----
-[REST_CLIENT_TYPE_ENUM.futures]: 'https://api.hbdm.com', // Cloudflare's CDN
-// If you can't connect "https://api.hbdm.com", please use "https://api.btcgateway.pro" for debug purpose. If your server is deployed in AWS, HTX recommend using "https://api.hbdm.vn".
-⋮----
-[REST_CLIENT_TYPE_ENUM.futuresAWS]: 'https://api.hbdm.vn', // AWS's CDN
-⋮----
-export interface CustomFetchRequestInit {
-  method: string;
-  headers: Record<string, string>;
-  body?: string;
-  signal?: AbortSignal;
-}
-⋮----
-export interface CustomFetchResponse {
-  status: number;
-  statusText: string;
-  headers: { forEach(callback: (value: string, key: string) => void): void };
-  text(): Promise<string>;
-}
-⋮----
-headers:
-text(): Promise<string>;
-⋮----
-export type CustomFetch = (
-  url: string,
-  init: CustomFetchRequestInit,
-) => Promise<CustomFetchResponse>;
-⋮----
-export interface RestClientOptions {
-  /** Your API key */
-  apiKey?: string;
-
-  /** Your API secret */
-  apiSecret?: string;
-
-  /**
-   * Use access token instead of sign, if this is provided.
-   * For guidance refer to: https://github.com/tiagosiebler/kucoin-api/issues/2
-   */
-  apiAccessToken?: string;
-
-  /** Default: false. If true, we'll throw errors if any params are undefined */
-  strictParamValidation?: boolean;
-
-  /**
-   * Optionally override API protocol + domain
-   * e.g baseUrl: 'https://api.huobi.pro'
-   **/
-  baseUrl?: string;
-
-  /**
-   * Advanced: force a specific base URL.
-   * - For AWS deployments, use REST_CLIENT_TYPE_ENUM.spotAWS for spot or REST_CLIENT_TYPE_ENUM.futuresAWS for futures.
-   * - If you can't connect to the default futures endpoint (Cloudflare's CDN), you can use REST_CLIENT_TYPE_ENUM.futuresAlt1 to connect to the alternative endpoint (btcgateway.pro). https://www.htx.com/en-us/opend/newApiPages/?id=707
-   */
-  baseUrlKey?: RestClientType;
-
-  /** Default: true. whether to try and post-process request exceptions (and throw them). */
-  parseExceptions?: boolean;
-
-  /**
-   * Optional. When set, REST requests are sent with this fetch-compatible function instead of axios.
-   * Pass `fetch` (the runtime's native fetch) or your own wrapper (e.g. env.fetch on Cloudflare Workers,
-   * a fetcher that adds an AbortSignal or `cache: 'no-store'`). Default: unset (axios).
-   * Axios-only settings (the axios requestOptions/second constructor arg, adapters, agents, interceptors) are not applied in this mode,
-   * except `timeout`, which becomes an AbortSignal when the runtime supports AbortSignal.timeout().
-   */
-  customFetch?: CustomFetch;
-
-  customTimestampFn?: () => number;
-
-  /**
-   * Enable keep alive for REST API requests (via axios).
-   */
-  keepAlive?: boolean;
-
-  /**
-   * When using HTTP KeepAlive, how often to send TCP KeepAlive packets over sockets being kept alive. Default = 1000.
-   * Only relevant if keepAlive is set to true.
-   * Default: 1000 (defaults comes from https agent)
-   */
-  keepAliveMsecs?: number;
-
-  /**
-   * Allows you to provide a custom "signMessage" function, e.g. to use node's much faster createHmac method
-   *
-   * Look in the examples folder for a demonstration on using node's createHmac instead.
-   */
-  customSignMessageFn?: (message: string, secret: string) => Promise<string>;
-}
-⋮----
-/** Your API key */
-⋮----
-/** Your API secret */
-⋮----
-/**
-   * Use access token instead of sign, if this is provided.
-   * For guidance refer to: https://github.com/tiagosiebler/kucoin-api/issues/2
-   */
-⋮----
-/** Default: false. If true, we'll throw errors if any params are undefined */
-⋮----
-/**
-   * Optionally override API protocol + domain
-   * e.g baseUrl: 'https://api.huobi.pro'
-   **/
-⋮----
-/**
-   * Advanced: force a specific base URL.
-   * - For AWS deployments, use REST_CLIENT_TYPE_ENUM.spotAWS for spot or REST_CLIENT_TYPE_ENUM.futuresAWS for futures.
-   * - If you can't connect to the default futures endpoint (Cloudflare's CDN), you can use REST_CLIENT_TYPE_ENUM.futuresAlt1 to connect to the alternative endpoint (btcgateway.pro). https://www.htx.com/en-us/opend/newApiPages/?id=707
-   */
-⋮----
-/** Default: true. whether to try and post-process request exceptions (and throw them). */
-⋮----
-/**
-   * Optional. When set, REST requests are sent with this fetch-compatible function instead of axios.
-   * Pass `fetch` (the runtime's native fetch) or your own wrapper (e.g. env.fetch on Cloudflare Workers,
-   * a fetcher that adds an AbortSignal or `cache: 'no-store'`). Default: unset (axios).
-   * Axios-only settings (the axios requestOptions/second constructor arg, adapters, agents, interceptors) are not applied in this mode,
-   * except `timeout`, which becomes an AbortSignal when the runtime supports AbortSignal.timeout().
-   */
-⋮----
-/**
-   * Enable keep alive for REST API requests (via axios).
-   */
-⋮----
-/**
-   * When using HTTP KeepAlive, how often to send TCP KeepAlive packets over sockets being kept alive. Default = 1000.
-   * Only relevant if keepAlive is set to true.
-   * Default: 1000 (defaults comes from https agent)
-   */
-⋮----
-/**
-   * Allows you to provide a custom "signMessage" function, e.g. to use node's much faster createHmac method
-   *
-   * Look in the examples folder for a demonstration on using node's createHmac instead.
-   */
-⋮----
-export type GenericAPIResponse<T = any> = Promise<T>;
-⋮----
-export function serializeParams<
-  T extends Record<string, any> | undefined = object,
->(
-  params: T,
-  strict_validation: boolean | undefined,
-  encodeValues: boolean,
-  prefixWith: string,
-  repeatArrayValuesAsKVPairs: boolean,
-): string
-⋮----
-// Only prefix if there's a value
-⋮----
-export function logInvalidOrderId(
-  orderIdProperty: SpotOrderIdProperty,
-  expectedOrderIdPrefix: string,
-  params: object,
-)
-⋮----
-function getWSAPICustomOrderIdProperties(
-  operation: WSAPISpotOperation | string,
-  wsKey: WsKey,
-): OrderIdProperty[]
-⋮----
-function isOrderParamRecord(value: unknown): value is Record<string, unknown>
-⋮----
-function getOrderParamRecords(params: unknown): Record<string, unknown>[]
-⋮----
-export function requiresWSAPINewCustomOID(
-  request: HTXWSAPIRequest,
-  wsKey: WsKey,
-): boolean
-⋮----
-export function validateWSAPICustomOrderID(
-  request: HTXWSAPIRequest,
-  wsKey: WsKey,
-): void
-⋮----
-function isDerivativesWSAPIOrderPlacementOperation(
-  operation: WSAPIDerivativesOperation | string,
-): boolean
-⋮----
-export function validateWSAPIDerivativesChannelKey(
-  request: HTXWSAPIRequest,
-  wsKey: WsKey,
-): void
-⋮----
-export function isEmptyObject(obj: any, acceptStringIfNotEmpty: boolean)
-⋮----
-export function getRestBaseUrl(
-  restClientOptions: RestClientOptions,
-  restClientType: RestClientType,
-): string
-⋮----
-/**
- * Iterates to extract pure domain from URL.
- * https://example.com/v1/endpoint -> example.com
- */
-export function getBaseDomain(url: string): string
-⋮----
-export function generateNewOrderID(): string
-⋮----
-export function getOrderIdPrefix(): string
-
-================
 File: src/types/request/spot.types.ts
 ================
 /**
@@ -12933,443 +12685,306 @@ WSWIP.md
 .tmp-packed*
 
 ================
-File: src/lib/BaseRestClient.ts
+File: src/lib/requestUtils.ts
 ================
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import axios, { AxiosRequestConfig, AxiosResponse, Method } from 'axios';
 ⋮----
 import {
-  configureHttpsKeepAlive,
-  DEFAULT_REQUEST_HEADERS,
-} from './https-agent.js';
-import { neverGuard } from './misc-util.js';
+  OrderIdProperty,
+  SpotOrderIdProperty,
+} from '../types/response/shared.types.js';
 import {
-  APIIDMain,
-  APIIDMainKey,
-  CustomFetchRequestInit,
-  GenericAPIResponse,
-  getBaseDomain,
-  getRestBaseUrl,
-  isEmptyObject,
-  REST_CLIENT_TYPE_ENUM,
-  RestClientOptions,
-  RestClientType,
-  serializeParams,
-} from './requestUtils.js';
+  HTXWSAPIRequest,
+  WSAPIDerivativesOperation,
+  WSAPISpotOperation,
+} from '../types/websockets/ws-api.js';
 import {
-  checkWebCryptoAPISupported,
-  getSignKeyType,
-  SignAlgorithm,
-  SignEncodeMethod,
-  signMessage,
-  SignMessageOptions,
-} from './webCryptoAPI.js';
-⋮----
-function redactSignedUrl(url: string | undefined): string | undefined
-⋮----
-interface SignedRequest<
-  T extends object | undefined = object,
-  TReqData = object,
-  TReqQuery = object,
-> {
-  originalParams: T;
-  paramsWithSign?: T & { sign: string };
-  // all request params intended for request body (e.g. POST)
-  requestData?: TReqData;
-  // all params intended for request query string (e.g. GET)
-  requestQuery?: TReqQuery;
-  serializedParams: string;
-  sign: string;
-  queryParamsWithSign: string;
-  timestamp: number;
-  recvWindow: number;
-}
-⋮----
-// all request params intended for request body (e.g. POST)
-⋮----
-// all params intended for request query string (e.g. GET)
-⋮----
-interface UnsignedRequest<T extends object | undefined = object> {
-  originalParams: T;
-  paramsWithSign: T;
-  queryParamsWithSign: undefined;
-}
-⋮----
-type SignMethod = 'htx';
+  isDerivativesWSAPIRequest,
+  isSpotWSAPIRequest,
+} from './websocket/type-guards.js';
+import { WS_KEY_MAP, WsKey } from './websocket/websocket-util.js';
 ⋮----
 /**
- * Some requests require some params to be in the query string and some in the body. Some even support passing params via headers.
- * This type anticipates these are possible in any combination.
- *
- * The request builder will automatically handle where parameters should go.
+ * Used to switch how authentication/requests work under the hood
  */
-type ParamsInQueryBodyOrHeader = {
-  query?: object;
-  body?: object;
-  headers?: object;
-};
 ⋮----
-// request: {
-//   url: response.config.url,
-//   method: response.config.method,
-//   data: response.config.data,
-//   headers: response.config.headers,
-// },
+/** Spot */
+⋮----
+/** Spot AWS */
 ⋮----
 /**
- * Impure, mutates params to remove any values that have a key but are undefined.
- */
-function deleteUndefinedValues(params?: any): void
-⋮----
-export abstract class BaseRestClient
-⋮----
-// A unique incrementing nonce
-⋮----
-/** Defines the client type (affecting how requests & signatures behave) */
-abstract getClientType(): RestClientType;
-⋮----
-/**
-   * Create an instance of the REST client. Pass API credentials in the object in the first parameter.
-   * @param {RestClientOptions} [restClientOptions={}] options to configure REST API connectivity
-   * @param {AxiosRequestConfig} [networkOptions={}] HTTP networking options for axios
+   * Futures Cloudflare CDN (default for futures clients)
    */
-constructor(
-    restClientOptions: RestClientOptions = {},
-    networkOptions: AxiosRequestConfig = {},
-  )
-⋮----
-/** Throw errors if any request params are empty */
-⋮----
-/** in ms == 5 minutes by default */
-⋮----
-/** inject custom request options based on axios specs - see axios docs for more guidance on AxiosRequestConfig: https://github.com/axios/axios#request-config */
-⋮----
-// Check Web Crypto API support when credentials are provided
-⋮----
-// Throw if one of the 3 values is missing, but at least one of them is set
 ⋮----
 /**
-   * Generates a timestamp for signing API requests.
+   * Futures
    *
-   * This method can be overridden or customized using `customTimestampFn`
-   * to implement a custom timestamp synchronization mechanism.
-   * If no custom function is provided, it defaults to the current system time.
+   * If you can't connect "https://api.hbdm.com", please use "https://api.btcgateway.pro" for debug purpose. If your server is deployed in AWS, we recommend using "https://api.hbdm.vn".
    */
-private getSignTimestampMs(): number
-⋮----
-private getNextRequestNonce(): string
-⋮----
-private hasValidCredentials()
-⋮----
-setAccessToken(newAccessToken: string)
-⋮----
-hasAccessToken(): boolean
-⋮----
-protected get(endpoint: string, params?: object)
-⋮----
-// GET only supports params in the query string
-⋮----
-protected post(endpoint: string, params?: ParamsInQueryBodyOrHeader)
-⋮----
-protected getPrivate(endpoint: string, params?: object)
-⋮----
-// GET only supports params in the query string
-⋮----
-protected postPrivate(endpoint: string, params?: ParamsInQueryBodyOrHeader)
-⋮----
-protected deletePrivate(
-    endpoint: string,
-    params?: ParamsInQueryBodyOrHeader,
-  )
-⋮----
-protected putPrivate(endpoint: string, params?: ParamsInQueryBodyOrHeader)
-⋮----
-// protected patchPrivate(endpoint: string, params?: any) {
-protected patchPrivate(endpoint: string, params?: ParamsInQueryBodyOrHeader)
 ⋮----
 /**
-   * @private Make a HTTP request to a specific endpoint. Private endpoint API calls are automatically signed.
+   * Futures AWS CDN
    */
-private async _call(
-    method: Method,
-    endpoint: string,
-    params?: ParamsInQueryBodyOrHeader,
-    isPublicApi?: boolean,
-  ): GenericAPIResponse
 ⋮----
-// Sanity check to make sure it's only ever prefixed by one forward slash
+export type RestClientType =
+  (typeof REST_CLIENT_TYPE_ENUM)[keyof typeof REST_CLIENT_TYPE_ENUM];
 ⋮----
-// Build a request and handle signature process
+[REST_CLIENT_TYPE_ENUM.futures]: 'https://api.hbdm.com', // Cloudflare's CDN
+// If you can't connect "https://api.hbdm.com", please use "https://api.btcgateway.pro" for debug purpose. If your server is deployed in AWS, HTX recommend using "https://api.hbdm.vn".
 ⋮----
-// Await outside the response handler so caller-thrown fetch errors stay unchanged.
+[REST_CLIENT_TYPE_ENUM.futuresAWS]: 'https://api.hbdm.vn', // AWS's CDN
+⋮----
+export interface CustomFetchRequestInit {
+  method: string;
+  headers: Record<string, string>;
+  body?: string;
+  signal?: AbortSignal;
+}
+⋮----
+export interface CustomFetchResponse {
+  status: number;
+  statusText: string;
+  headers: { forEach(callback: (value: string, key: string) => void): void };
+  text(): Promise<string>;
+}
+⋮----
+headers:
+text(): Promise<string>;
+⋮----
+export type CustomFetch = (
+  url: string,
+  init: CustomFetchRequestInit,
+) => Promise<CustomFetchResponse>;
+⋮----
+// --- BEGIN shared customFetchFn transport ---
+/**
+ * Shared custom fetch transport skeleton. Keep this block identical across Siebly SDKs so a fix can be copied everywhere.
+ *
+ * Requires `CustomFetchRequestInit` and `CustomFetchResponse` in scope.
+ * URL building, content-type defaults and non-2xx handling stay in each SDK.
+ */
 ⋮----
 /**
-           * Throw if response contains error (SPOT), e.g:
-           * {
-           *    status: 'error',
-           *    'err-code': 'api-signature-not-valid',
-           *    'err-msg': 'Signature not valid: API key has no permission [API Key没有权限]',
-           *    data: null
-           * }
-           */
+ * Reject binary, multipart and stream values, including nested values.
+ * Call it on the original params before signing, and again on the final body.
+ */
+export function assertCustomFetchFnParamsSupported(
+  value: unknown,
+  seen = new WeakSet<object>(),
+): void
 ⋮----
-// const res = {
-//   result: 'error',
-//   error: 'authenticationError',
-//   serverTime: '2025-10-29T15:02:39.341Z',
-// };
+export interface CustomFetchFnRequest {
+  /** Final request URL, including any query string. */
+  url: string;
+  method?: string;
+  headers?: object | null;
+  data?: unknown;
+  timeout?: number;
+}
 ⋮----
-// futures exceptions, e.g.
-// data: {
-//   code: 403,
-//   msg: 'Incorrect signature method [错误的签名方法]',
-//   data: null,
-//   ts: 1775823398810
-// }
-// 6001, The Single-Asset Collateral mode is temporarily unavailable.
+/** Final request URL, including any query string. */
 ⋮----
-// A successful batch request may contain both accepted and
-// rejected orders. Return the full response so callers can
-// handle data.success and data.errors independently.
-⋮----
-private async requestWithCustomFetch(
-    options: AxiosRequestConfig,
-  ): Promise<
-    Pick<AxiosResponse, 'data' | 'status' | 'statusText' | 'headers'>
-  >
-⋮----
-// Preserve text responses, including an empty body.
+export interface CustomFetchFnResult {
+  data: any;
+  status: number;
+  statusText: string;
+  headers: Record<string, string>;
+}
 ⋮----
 /**
-   * @private generic handler to parse request exceptions
-   */
-parseException(e: any, requestParams: any): unknown
-⋮----
-// Something happened in setting up the request that triggered an error
-⋮----
-// Preserve non-axios values thrown by response parsing or custom adapters.
-⋮----
-// request made but no response received
-⋮----
-// The request was made and the server responded with a status code
-// that falls out of the range of 2xx
-⋮----
-// console.error('err: ', response?.data);
-⋮----
-// Prevent credentials from leaking into error messages
-⋮----
-private getDiagnosticRequestOptions()
-⋮----
-// Exclude credentials, URLs, headers, custom signers, and unknown options.
-⋮----
-private async signMessage(
-    paramsStr: string,
-    secret: string,
-    method: SignEncodeMethod,
-    algorithm: SignAlgorithm,
-    options?: SignMessageOptions,
-  ): Promise<string>
-⋮----
-/**
-   * @private sign request and set recv window
-   */
-private async signRequest<
-    T extends ParamsInQueryBodyOrHeader | undefined = object,
-  >(
-    domain: string,
-    data: T,
-    endpoint: string,
-    method: Method,
-    signMethod: SignMethod,
-  ): Promise<SignedRequest<T>>
-⋮----
-// Don't prefix with ? as part of sign. Prefix after sign
-⋮----
-// Array values are repeated into key value pairs
-// E.g. orderIds:[1,2] becomes orderIds=1&orderIds=2
-⋮----
-// const isFuturesRequest =
-//   clientType === REST_CLIENT_TYPE_ENUM.futures ||
-//   clientType === REST_CLIENT_TYPE_ENUM.futuresAWS ||
-//   clientType === REST_CLIENT_TYPE_ENUM.futuresAlt1;
-⋮----
-// const isSpotRequest =
-//   clientType === REST_CLIENT_TYPE_ENUM.spot ||
-//   clientType === REST_CLIENT_TYPE_ENUM.spotAWS;
-⋮----
-// The 'timestamp' should be formated as 'YYYY-MM-DDThh:mm:ss' // and URL encoded.
-⋮----
-.split('.')[0]; // Remove milliseconds from ISO string
-⋮----
-// HTX spot signs auth params plus GET query params. POST body stays unsigned.
-⋮----
-// // Only sign when no access token is provided
-// if (!this.hasAccessToken()) {
-//   try {
-//     const signMessageInput =
-//       endpoint + (await hashMessage(signInput, 'binary', 'SHA-256'));
-⋮----
-//     // node:crypto equivalent
-//     // const sign = createHmac(
-//     //   'sha512',
-//     //   Buffer.from(this.apiSecret!, 'base64'),
-//     // )
-//     //   .update(signMessage, 'binary')
-//     //   .digest('base64');
-⋮----
-//     const sign = await this.signMessage(
-//       signMessageInput,
-//       this.apiSecret!,
-//       'base64',
-//       'SHA-512',
-//       {
-//         isSecretB64Encoded: true,
-//         isInputBinaryString: true,
-//       },
-//     );
-⋮----
-//     res.sign = sign;
-//   } catch (error) {
-//     // Check if this is a base64 decoding error (invalid API credentials)
-//     if (
-//       error instanceof Error &&
-//       (error.name === 'InvalidCharacterError' ||
-//         error.message?.includes('Invalid character'))
-//     ) {
-//       const credentialError = new Error(
-//         'Failed to sign request: Invalid API credentials detected.\n\n' +
-//           '⚠️  PLEASE CHECK YOUR API KEY AND SECRET:\n' +
-//           '   - Ensure your API Secret is a valid base64-encoded string\n' +
-//           '   - HTX provides API secrets in base64 format\n\n' +
-//           `Original error: ${error.message}\n` +
-//           `Stack trace: ${error.stack}`,
-//       );
-//       credentialError.name = 'InvalidCredentialsError';
-//       throw credentialError;
-//     }
-//     // Re-throw other errors as-is
-//     throw error;
-//   }
-// }
-⋮----
-private async prepareSignParams<TParams extends object | undefined>(
-    domain: string,
-    method: Method,
-    endpoint: string,
-    signMethod: SignMethod,
-    params?: TParams,
-    isPublicApi?: true,
-  ): Promise<UnsignedRequest<TParams>>;
-⋮----
-private async prepareSignParams<TParams extends object | undefined>(
-    domain: string,
-    method: Method,
-    endpoint: string,
-    signMethod: SignMethod,
-    params?: TParams,
-    isPublicApi?: false | undefined,
-  ): Promise<SignedRequest<TParams>>;
-⋮----
-private async prepareSignParams<TParams extends object | undefined>(
-    domain: string,
-    method: Method,
-    endpoint: string,
-    signMethod: SignMethod,
-    params?: TParams,
-    isPublicApi?: boolean,
-  )
-⋮----
-/** Returns an axios request object. Handles signing process automatically if this is a private API call */
-private async buildRequest(
-    method: Method,
-    endpoint: string,
-    domain: string,
+ * Send one request through a fetch-compatible function and return an axios-like response.
+ * Errors thrown by fetchFn are not caught. Non-2xx responses are returned, not thrown.
+ */
+export async function sendCustomFetchFn(
+  fetchFn: (
     url: string,
-    params?: ParamsInQueryBodyOrHeader,
-    isPublicApi?: boolean,
-  ): Promise<AxiosRequestConfig>
+    init: CustomFetchRequestInit,
+  ) => Promise<CustomFetchResponse>,
+  request: CustomFetchFnRequest,
+): Promise<CustomFetchFnResult>
 ⋮----
-// console.log('signResult->pre', {
-//   url,
-//   method,
-//   endpoint,
-//   params,
-//   isPublicApi,
-// });
+// Keep non-JSON bodies as text, as axios does.
 ⋮----
-// console.log('signResult', signResult);
+// --- END shared customFetchFn transport ---
 ⋮----
-// spot: https://www.htx.com/en-us/opend/newApiPages/?id=419
+export interface RestClientOptions {
+  /** Your API key */
+  apiKey?: string;
+
+  /** Your API secret */
+  apiSecret?: string;
+
+  /**
+   * Use access token instead of sign, if this is provided.
+   * For guidance refer to: https://github.com/tiagosiebler/kucoin-api/issues/2
+   */
+  apiAccessToken?: string;
+
+  /** Default: false. If true, we'll throw errors if any params are undefined */
+  strictParamValidation?: boolean;
+
+  /**
+   * Optionally override API protocol + domain
+   * e.g baseUrl: 'https://api.huobi.pro'
+   **/
+  baseUrl?: string;
+
+  /**
+   * Advanced: force a specific base URL.
+   * - For AWS deployments, use REST_CLIENT_TYPE_ENUM.spotAWS for spot or REST_CLIENT_TYPE_ENUM.futuresAWS for futures.
+   * - If you can't connect to the default futures endpoint (Cloudflare's CDN), you can use REST_CLIENT_TYPE_ENUM.futuresAlt1 to connect to the alternative endpoint (btcgateway.pro). https://www.htx.com/en-us/opend/newApiPages/?id=707
+   */
+  baseUrlKey?: RestClientType;
+
+  /** Default: true. whether to try and post-process request exceptions (and throw them). */
+  parseExceptions?: boolean;
+
+  customTimestampFn?: () => number;
+
+  /**
+   * Enable keep alive for REST API requests (via axios).
+   */
+  keepAlive?: boolean;
+
+  /**
+   * When using HTTP KeepAlive, how often to send TCP KeepAlive packets over sockets being kept alive. Default = 1000.
+   * Only relevant if keepAlive is set to true.
+   * Default: 1000 (defaults comes from https agent)
+   */
+  keepAliveMsecs?: number;
+
+  /**
+   * Allows you to provide a custom "signMessage" function, e.g. to use node's much faster createHmac method
+   *
+   * Look in the examples folder for a demonstration on using node's createHmac instead.
+   */
+  customSignMessageFn?: (message: string, secret: string) => Promise<string>;
+
+  /**
+   * Set `customFetchFn` to send REST requests with a fetch-compatible function instead of axios.
+   * Pass `fetch` (the runtime's native fetch) or your own wrapper (e.g. env.fetch on Cloudflare Workers,
+   * a fetcher that adds an AbortSignal or `cache: 'no-store'`). Default: unset (axios).
+   * Axios-only settings (the axios requestOptions/second constructor arg, adapters, agents, interceptors) are not applied in this mode,
+   * except `timeout`, which becomes an AbortSignal when the runtime supports AbortSignal.timeout().
+   */
+  customFetchFn?: (
+    url: string,
+    init: CustomFetchRequestInit,
+  ) => Promise<CustomFetchResponse>;
+}
+⋮----
+/** Your API key */
+⋮----
+/** Your API secret */
+⋮----
 /**
-         * All params go in query string. E.g. these params:
-         * AccessKeyId=e2xxxxxx-99xxxxxx-84xxxxxx-7xxxx
-         * order-id=1234567890
-         * SignatureMethod=Ed25519
-         * SignatureVersion=2
-         * Timestamp=2017-05-11T15%3A19%3A30
-         *
-         * Become:
-         * https://api.huobi.pro/v1/order/orders?AccessKeyId=e2xxxxxx-99xxxxxx-84xxxxxx-7xxxx&order-id=1234567890&SignatureMethod=Ed25519&SignatureVersion=2&Timestamp=2017-05-11T15%3A19%3A30&Signature=4F65x5A2bLyMWVQj3Aqp%2BB4w%2BivaA7n5Oi2SuYtCJ9o%3D
-         *
-         * Ed25519 or HmacSHA256
-         *
-         * - GET request: All parameters are included in URL, and do not carry body(content-length>0), in otherwise will return 403 error code.
-         * - POST request: All parameters are formatted as JSON and put int the request body
-         *
-         * Rate limit headers, TODO: It is suggested to read HTTP Header X-HB-RateLimit-Requests-Remain and X-HB-RateLimit-Requests-Expire to get the remaining count of request and the expire time for current rate limit time window, then you can adjust the API access rate dynamically.
-         * The new version rate limit is applied on UID basis, which means, the overall access rate, from all API keys under same UID, to single endpoint, shouldn’t exceed the rate limit applied on that endpoint.
-         */
+   * Use access token instead of sign, if this is provided.
+   * For guidance refer to: https://github.com/tiagosiebler/kucoin-api/issues/2
+   */
 ⋮----
-// 'API-Key': this.apiKey,
-// 'API-Sign': signResult.sign,
+/** Default: false. If true, we'll throw errors if any params are undefined */
 ⋮----
-// GET With signature: https://github.com/HuobiRDCenter/huobi_Python/blob/master/huobi/connection/restapi_sync_client.py#L57
-⋮----
-// console.log('signParams for GET WITH SIGN: ', signResult);
-⋮----
-// GET, No signature: https://github.com/HuobiRDCenter/huobi_Python/blob/master/huobi/connection/restapi_sync_client.py#L44
-⋮----
-// spot: https://www.htx.com/en-us/opend/newApiPages/?id=419
 /**
-         * All params go in query string. E.g. these params:
-         * AccessKeyId=e2xxxxxx-99xxxxxx-84xxxxxx-7xxxx
-         * order-id=1234567890
-         * SignatureMethod=Ed25519
-         * SignatureVersion=2
-         * Timestamp=2017-05-11T15%3A19%3A30
-         *
-         * Become:
-         * https://api.huobi.pro/v1/order/orders?AccessKeyId=e2xxxxxx-99xxxxxx-84xxxxxx-7xxxx&order-id=1234567890&SignatureMethod=Ed25519&SignatureVersion=2&Timestamp=2017-05-11T15%3A19%3A30&Signature=4F65x5A2bLyMWVQj3Aqp%2BB4w%2BivaA7n5Oi2SuYtCJ9o%3D
-         *
-         * Ed25519 or HmacSHA256
-         *
-         * - GET request: All parameters are included in URL, and do not carry body(content-length>0), in otherwise will return 403 error code.
-         * - POST request: All parameters are formatted as JSON and put int the request body
-         *
-         * Rate limit headers, TODO: It is suggested to read HTTP Header X-HB-RateLimit-Requests-Remain and X-HB-RateLimit-Requests-Expire to get the remaining count of request and the expire time for current rate limit time window, then you can adjust the API access rate dynamically.
-         * The new version rate limit is applied on UID basis, which means, the overall access rate, from all API keys under same UID, to single endpoint, shouldn’t exceed the rate limit applied on that endpoint.
-         */
+   * Optionally override API protocol + domain
+   * e.g baseUrl: 'https://api.huobi.pro'
+   **/
 ⋮----
-// 'API-Key': this.apiKey,
-// 'API-Sign': signResult.sign,
+/**
+   * Advanced: force a specific base URL.
+   * - For AWS deployments, use REST_CLIENT_TYPE_ENUM.spotAWS for spot or REST_CLIENT_TYPE_ENUM.futuresAWS for futures.
+   * - If you can't connect to the default futures endpoint (Cloudflare's CDN), you can use REST_CLIENT_TYPE_ENUM.futuresAlt1 to connect to the alternative endpoint (btcgateway.pro). https://www.htx.com/en-us/opend/newApiPages/?id=707
+   */
 ⋮----
-// if (method === 'GET') {
-//   signHeaders = {
-//     ...signHeaders,
-//     // GET With signature: https://github.com/HuobiRDCenter/huobi_Python/blob/master/huobi/connection/restapi_sync_client.py#L57
-//     'Content-Type': 'application/x-www-form-urlencoded',
-//   };
-//   // console.log('signParams for GET WITH SIGN: ', signResult);
-//   break;
-// }
+/** Default: true. whether to try and post-process request exceptions (and throw them). */
 ⋮----
-// if (method === 'POST') {
-//   signHeaders = {
-//     ...signHeaders,
-//     // GET, No signature: https://github.com/HuobiRDCenter/huobi_Python/blob/master/huobi/connection/restapi_sync_client.py#L44
-//     'Content-Type': 'application/json',
-//   };
-// }
+/**
+   * Enable keep alive for REST API requests (via axios).
+   */
+⋮----
+/**
+   * When using HTTP KeepAlive, how often to send TCP KeepAlive packets over sockets being kept alive. Default = 1000.
+   * Only relevant if keepAlive is set to true.
+   * Default: 1000 (defaults comes from https agent)
+   */
+⋮----
+/**
+   * Allows you to provide a custom "signMessage" function, e.g. to use node's much faster createHmac method
+   *
+   * Look in the examples folder for a demonstration on using node's createHmac instead.
+   */
+⋮----
+/**
+   * Set `customFetchFn` to send REST requests with a fetch-compatible function instead of axios.
+   * Pass `fetch` (the runtime's native fetch) or your own wrapper (e.g. env.fetch on Cloudflare Workers,
+   * a fetcher that adds an AbortSignal or `cache: 'no-store'`). Default: unset (axios).
+   * Axios-only settings (the axios requestOptions/second constructor arg, adapters, agents, interceptors) are not applied in this mode,
+   * except `timeout`, which becomes an AbortSignal when the runtime supports AbortSignal.timeout().
+   */
+⋮----
+export type GenericAPIResponse<T = any> = Promise<T>;
+⋮----
+export function serializeParams<
+  T extends Record<string, any> | undefined = object,
+>(
+  params: T,
+  strict_validation: boolean | undefined,
+  encodeValues: boolean,
+  prefixWith: string,
+  repeatArrayValuesAsKVPairs: boolean,
+): string
+⋮----
+// Only prefix if there's a value
+⋮----
+export function logInvalidOrderId(
+  orderIdProperty: SpotOrderIdProperty,
+  expectedOrderIdPrefix: string,
+  params: object,
+)
+⋮----
+function getWSAPICustomOrderIdProperties(
+  operation: WSAPISpotOperation | string,
+  wsKey: WsKey,
+): OrderIdProperty[]
+⋮----
+function isOrderParamRecord(value: unknown): value is Record<string, unknown>
+⋮----
+function getOrderParamRecords(params: unknown): Record<string, unknown>[]
+⋮----
+export function requiresWSAPINewCustomOID(
+  request: HTXWSAPIRequest,
+  wsKey: WsKey,
+): boolean
+⋮----
+export function validateWSAPICustomOrderID(
+  request: HTXWSAPIRequest,
+  wsKey: WsKey,
+): void
+⋮----
+function isDerivativesWSAPIOrderPlacementOperation(
+  operation: WSAPIDerivativesOperation | string,
+): boolean
+⋮----
+export function validateWSAPIDerivativesChannelKey(
+  request: HTXWSAPIRequest,
+  wsKey: WsKey,
+): void
+⋮----
+export function isEmptyObject(obj: any, acceptStringIfNotEmpty: boolean)
+⋮----
+export function getRestBaseUrl(
+  restClientOptions: RestClientOptions,
+  restClientType: RestClientType,
+): string
+⋮----
+/**
+ * Iterates to extract pure domain from URL.
+ * https://example.com/v1/endpoint -> example.com
+ */
+export function getBaseDomain(url: string): string
+⋮----
+export function generateNewOrderID(): string
+⋮----
+export function getOrderIdPrefix(): string
 
 ================
 File: src/types/response/futures.types.ts
@@ -17386,6 +17001,438 @@ export interface FuturesCopyTraderApikey {
   perm: string[];
   ts: string;
 }
+
+================
+File: src/lib/BaseRestClient.ts
+================
+/* eslint-disable @typescript-eslint/no-explicit-any */
+import axios, { AxiosRequestConfig, AxiosResponse, Method } from 'axios';
+⋮----
+import {
+  configureHttpsKeepAlive,
+  DEFAULT_REQUEST_HEADERS,
+} from './https-agent.js';
+import { neverGuard } from './misc-util.js';
+import {
+  APIIDMain,
+  APIIDMainKey,
+  assertCustomFetchFnParamsSupported,
+  GenericAPIResponse,
+  getBaseDomain,
+  getRestBaseUrl,
+  isEmptyObject,
+  REST_CLIENT_TYPE_ENUM,
+  RestClientOptions,
+  RestClientType,
+  sendCustomFetchFn,
+  serializeParams,
+} from './requestUtils.js';
+import {
+  checkWebCryptoAPISupported,
+  getSignKeyType,
+  SignAlgorithm,
+  SignEncodeMethod,
+  signMessage,
+  SignMessageOptions,
+} from './webCryptoAPI.js';
+⋮----
+function redactSignedUrl(url: string | undefined): string | undefined
+⋮----
+interface SignedRequest<
+  T extends object | undefined = object,
+  TReqData = object,
+  TReqQuery = object,
+> {
+  originalParams: T;
+  paramsWithSign?: T & { sign: string };
+  // all request params intended for request body (e.g. POST)
+  requestData?: TReqData;
+  // all params intended for request query string (e.g. GET)
+  requestQuery?: TReqQuery;
+  serializedParams: string;
+  sign: string;
+  queryParamsWithSign: string;
+  timestamp: number;
+  recvWindow: number;
+}
+⋮----
+// all request params intended for request body (e.g. POST)
+⋮----
+// all params intended for request query string (e.g. GET)
+⋮----
+interface UnsignedRequest<T extends object | undefined = object> {
+  originalParams: T;
+  paramsWithSign: T;
+  queryParamsWithSign: undefined;
+}
+⋮----
+type SignMethod = 'htx';
+⋮----
+/**
+ * Some requests require some params to be in the query string and some in the body. Some even support passing params via headers.
+ * This type anticipates these are possible in any combination.
+ *
+ * The request builder will automatically handle where parameters should go.
+ */
+type ParamsInQueryBodyOrHeader = {
+  query?: object;
+  body?: object;
+  headers?: object;
+};
+⋮----
+// request: {
+//   url: response.config.url,
+//   method: response.config.method,
+//   data: response.config.data,
+//   headers: response.config.headers,
+// },
+⋮----
+/**
+ * Impure, mutates params to remove any values that have a key but are undefined.
+ */
+function deleteUndefinedValues(params?: any): void
+⋮----
+export abstract class BaseRestClient
+⋮----
+// A unique incrementing nonce
+⋮----
+/** Defines the client type (affecting how requests & signatures behave) */
+abstract getClientType(): RestClientType;
+⋮----
+/**
+   * Create an instance of the REST client. Pass API credentials in the object in the first parameter.
+   * @param {RestClientOptions} [restClientOptions={}] options to configure REST API connectivity
+   * @param {AxiosRequestConfig} [networkOptions={}] HTTP networking options for axios
+   */
+constructor(
+    restClientOptions: RestClientOptions = {},
+    networkOptions: AxiosRequestConfig = {},
+  )
+⋮----
+/** Throw errors if any request params are empty */
+⋮----
+/** in ms == 5 minutes by default */
+⋮----
+/** inject custom request options based on axios specs - see axios docs for more guidance on AxiosRequestConfig: https://github.com/axios/axios#request-config */
+⋮----
+// Check Web Crypto API support when credentials are provided
+⋮----
+// Throw if one of the 3 values is missing, but at least one of them is set
+⋮----
+/**
+   * Generates a timestamp for signing API requests.
+   *
+   * This method can be overridden or customized using `customTimestampFn`
+   * to implement a custom timestamp synchronization mechanism.
+   * If no custom function is provided, it defaults to the current system time.
+   */
+private getSignTimestampMs(): number
+⋮----
+private getNextRequestNonce(): string
+⋮----
+private hasValidCredentials()
+⋮----
+setAccessToken(newAccessToken: string)
+⋮----
+hasAccessToken(): boolean
+⋮----
+protected get(endpoint: string, params?: object)
+⋮----
+// GET only supports params in the query string
+⋮----
+protected post(endpoint: string, params?: ParamsInQueryBodyOrHeader)
+⋮----
+protected getPrivate(endpoint: string, params?: object)
+⋮----
+// GET only supports params in the query string
+⋮----
+protected postPrivate(endpoint: string, params?: ParamsInQueryBodyOrHeader)
+⋮----
+protected deletePrivate(
+    endpoint: string,
+    params?: ParamsInQueryBodyOrHeader,
+  )
+⋮----
+protected putPrivate(endpoint: string, params?: ParamsInQueryBodyOrHeader)
+⋮----
+// protected patchPrivate(endpoint: string, params?: any) {
+protected patchPrivate(endpoint: string, params?: ParamsInQueryBodyOrHeader)
+⋮----
+/**
+   * @private Make a HTTP request to a specific endpoint. Private endpoint API calls are automatically signed.
+   */
+private async _call(
+    method: Method,
+    endpoint: string,
+    params?: ParamsInQueryBodyOrHeader,
+    isPublicApi?: boolean,
+  ): GenericAPIResponse
+⋮----
+// Sanity check to make sure it's only ever prefixed by one forward slash
+⋮----
+// Build a request and handle signature process
+⋮----
+// Await outside the response handler so caller-thrown fetch errors stay unchanged.
+⋮----
+/**
+           * Throw if response contains error (SPOT), e.g:
+           * {
+           *    status: 'error',
+           *    'err-code': 'api-signature-not-valid',
+           *    'err-msg': 'Signature not valid: API key has no permission [API Key没有权限]',
+           *    data: null
+           * }
+           */
+⋮----
+// const res = {
+//   result: 'error',
+//   error: 'authenticationError',
+//   serverTime: '2025-10-29T15:02:39.341Z',
+// };
+⋮----
+// futures exceptions, e.g.
+// data: {
+//   code: 403,
+//   msg: 'Incorrect signature method [错误的签名方法]',
+//   data: null,
+//   ts: 1775823398810
+// }
+// 6001, The Single-Asset Collateral mode is temporarily unavailable.
+⋮----
+// A successful batch request may contain both accepted and
+// rejected orders. Return the full response so callers can
+// handle data.success and data.errors independently.
+⋮----
+/**
+   * @private generic handler to parse request exceptions
+   */
+parseException(e: any, requestParams: any): unknown
+⋮----
+// Something happened in setting up the request that triggered an error
+⋮----
+// Preserve non-axios values thrown by response parsing or custom adapters.
+⋮----
+// request made but no response received
+⋮----
+// The request was made and the server responded with a status code
+// that falls out of the range of 2xx
+⋮----
+// console.error('err: ', response?.data);
+⋮----
+// Prevent credentials from leaking into error messages
+⋮----
+private getDiagnosticRequestOptions()
+⋮----
+// Exclude credentials, URLs, headers, custom signers, and unknown options.
+⋮----
+private async signMessage(
+    paramsStr: string,
+    secret: string,
+    method: SignEncodeMethod,
+    algorithm: SignAlgorithm,
+    options?: SignMessageOptions,
+  ): Promise<string>
+⋮----
+/**
+   * @private sign request and set recv window
+   */
+private async signRequest<
+    T extends ParamsInQueryBodyOrHeader | undefined = object,
+  >(
+    domain: string,
+    data: T,
+    endpoint: string,
+    method: Method,
+    signMethod: SignMethod,
+  ): Promise<SignedRequest<T>>
+⋮----
+// Don't prefix with ? as part of sign. Prefix after sign
+⋮----
+// Array values are repeated into key value pairs
+// E.g. orderIds:[1,2] becomes orderIds=1&orderIds=2
+⋮----
+// const isFuturesRequest =
+//   clientType === REST_CLIENT_TYPE_ENUM.futures ||
+//   clientType === REST_CLIENT_TYPE_ENUM.futuresAWS ||
+//   clientType === REST_CLIENT_TYPE_ENUM.futuresAlt1;
+⋮----
+// const isSpotRequest =
+//   clientType === REST_CLIENT_TYPE_ENUM.spot ||
+//   clientType === REST_CLIENT_TYPE_ENUM.spotAWS;
+⋮----
+// The 'timestamp' should be formated as 'YYYY-MM-DDThh:mm:ss' // and URL encoded.
+⋮----
+.split('.')[0]; // Remove milliseconds from ISO string
+⋮----
+// HTX spot signs auth params plus GET query params. POST body stays unsigned.
+⋮----
+// // Only sign when no access token is provided
+// if (!this.hasAccessToken()) {
+//   try {
+//     const signMessageInput =
+//       endpoint + (await hashMessage(signInput, 'binary', 'SHA-256'));
+⋮----
+//     // node:crypto equivalent
+//     // const sign = createHmac(
+//     //   'sha512',
+//     //   Buffer.from(this.apiSecret!, 'base64'),
+//     // )
+//     //   .update(signMessage, 'binary')
+//     //   .digest('base64');
+⋮----
+//     const sign = await this.signMessage(
+//       signMessageInput,
+//       this.apiSecret!,
+//       'base64',
+//       'SHA-512',
+//       {
+//         isSecretB64Encoded: true,
+//         isInputBinaryString: true,
+//       },
+//     );
+⋮----
+//     res.sign = sign;
+//   } catch (error) {
+//     // Check if this is a base64 decoding error (invalid API credentials)
+//     if (
+//       error instanceof Error &&
+//       (error.name === 'InvalidCharacterError' ||
+//         error.message?.includes('Invalid character'))
+//     ) {
+//       const credentialError = new Error(
+//         'Failed to sign request: Invalid API credentials detected.\n\n' +
+//           '⚠️  PLEASE CHECK YOUR API KEY AND SECRET:\n' +
+//           '   - Ensure your API Secret is a valid base64-encoded string\n' +
+//           '   - HTX provides API secrets in base64 format\n\n' +
+//           `Original error: ${error.message}\n` +
+//           `Stack trace: ${error.stack}`,
+//       );
+//       credentialError.name = 'InvalidCredentialsError';
+//       throw credentialError;
+//     }
+//     // Re-throw other errors as-is
+//     throw error;
+//   }
+// }
+⋮----
+private async prepareSignParams<TParams extends object | undefined>(
+    domain: string,
+    method: Method,
+    endpoint: string,
+    signMethod: SignMethod,
+    params?: TParams,
+    isPublicApi?: true,
+  ): Promise<UnsignedRequest<TParams>>;
+⋮----
+private async prepareSignParams<TParams extends object | undefined>(
+    domain: string,
+    method: Method,
+    endpoint: string,
+    signMethod: SignMethod,
+    params?: TParams,
+    isPublicApi?: false | undefined,
+  ): Promise<SignedRequest<TParams>>;
+⋮----
+private async prepareSignParams<TParams extends object | undefined>(
+    domain: string,
+    method: Method,
+    endpoint: string,
+    signMethod: SignMethod,
+    params?: TParams,
+    isPublicApi?: boolean,
+  )
+⋮----
+/** Returns an axios request object. Handles signing process automatically if this is a private API call */
+private async buildRequest(
+    method: Method,
+    endpoint: string,
+    domain: string,
+    url: string,
+    params?: ParamsInQueryBodyOrHeader,
+    isPublicApi?: boolean,
+  ): Promise<AxiosRequestConfig>
+⋮----
+// console.log('signResult->pre', {
+//   url,
+//   method,
+//   endpoint,
+//   params,
+//   isPublicApi,
+// });
+⋮----
+// console.log('signResult', signResult);
+⋮----
+// spot: https://www.htx.com/en-us/opend/newApiPages/?id=419
+/**
+         * All params go in query string. E.g. these params:
+         * AccessKeyId=e2xxxxxx-99xxxxxx-84xxxxxx-7xxxx
+         * order-id=1234567890
+         * SignatureMethod=Ed25519
+         * SignatureVersion=2
+         * Timestamp=2017-05-11T15%3A19%3A30
+         *
+         * Become:
+         * https://api.huobi.pro/v1/order/orders?AccessKeyId=e2xxxxxx-99xxxxxx-84xxxxxx-7xxxx&order-id=1234567890&SignatureMethod=Ed25519&SignatureVersion=2&Timestamp=2017-05-11T15%3A19%3A30&Signature=4F65x5A2bLyMWVQj3Aqp%2BB4w%2BivaA7n5Oi2SuYtCJ9o%3D
+         *
+         * Ed25519 or HmacSHA256
+         *
+         * - GET request: All parameters are included in URL, and do not carry body(content-length>0), in otherwise will return 403 error code.
+         * - POST request: All parameters are formatted as JSON and put int the request body
+         *
+         * Rate limit headers, TODO: It is suggested to read HTTP Header X-HB-RateLimit-Requests-Remain and X-HB-RateLimit-Requests-Expire to get the remaining count of request and the expire time for current rate limit time window, then you can adjust the API access rate dynamically.
+         * The new version rate limit is applied on UID basis, which means, the overall access rate, from all API keys under same UID, to single endpoint, shouldn’t exceed the rate limit applied on that endpoint.
+         */
+⋮----
+// 'API-Key': this.apiKey,
+// 'API-Sign': signResult.sign,
+⋮----
+// GET With signature: https://github.com/HuobiRDCenter/huobi_Python/blob/master/huobi/connection/restapi_sync_client.py#L57
+⋮----
+// console.log('signParams for GET WITH SIGN: ', signResult);
+⋮----
+// GET, No signature: https://github.com/HuobiRDCenter/huobi_Python/blob/master/huobi/connection/restapi_sync_client.py#L44
+⋮----
+// spot: https://www.htx.com/en-us/opend/newApiPages/?id=419
+/**
+         * All params go in query string. E.g. these params:
+         * AccessKeyId=e2xxxxxx-99xxxxxx-84xxxxxx-7xxxx
+         * order-id=1234567890
+         * SignatureMethod=Ed25519
+         * SignatureVersion=2
+         * Timestamp=2017-05-11T15%3A19%3A30
+         *
+         * Become:
+         * https://api.huobi.pro/v1/order/orders?AccessKeyId=e2xxxxxx-99xxxxxx-84xxxxxx-7xxxx&order-id=1234567890&SignatureMethod=Ed25519&SignatureVersion=2&Timestamp=2017-05-11T15%3A19%3A30&Signature=4F65x5A2bLyMWVQj3Aqp%2BB4w%2BivaA7n5Oi2SuYtCJ9o%3D
+         *
+         * Ed25519 or HmacSHA256
+         *
+         * - GET request: All parameters are included in URL, and do not carry body(content-length>0), in otherwise will return 403 error code.
+         * - POST request: All parameters are formatted as JSON and put int the request body
+         *
+         * Rate limit headers, TODO: It is suggested to read HTTP Header X-HB-RateLimit-Requests-Remain and X-HB-RateLimit-Requests-Expire to get the remaining count of request and the expire time for current rate limit time window, then you can adjust the API access rate dynamically.
+         * The new version rate limit is applied on UID basis, which means, the overall access rate, from all API keys under same UID, to single endpoint, shouldn’t exceed the rate limit applied on that endpoint.
+         */
+⋮----
+// 'API-Key': this.apiKey,
+// 'API-Sign': signResult.sign,
+⋮----
+// if (method === 'GET') {
+//   signHeaders = {
+//     ...signHeaders,
+//     // GET With signature: https://github.com/HuobiRDCenter/huobi_Python/blob/master/huobi/connection/restapi_sync_client.py#L57
+//     'Content-Type': 'application/x-www-form-urlencoded',
+//   };
+//   // console.log('signParams for GET WITH SIGN: ', signResult);
+//   break;
+// }
+⋮----
+// if (method === 'POST') {
+//   signHeaders = {
+//     ...signHeaders,
+//     // GET, No signature: https://github.com/HuobiRDCenter/huobi_Python/blob/master/huobi/connection/restapi_sync_client.py#L44
+//     'Content-Type': 'application/json',
+//   };
+// }
 
 ================
 File: src/SpotClient.ts
@@ -23105,26 +23152,26 @@ In rare situations, you may want to see the raw HTTP requests being built as wel
 
 ## Edge runtimes / native fetch (optional)
 
-Set `customFetch` in the REST client options to use native fetch or your own fetch-compatible wrapper. Both `SpotClient` and `FuturesClient` support it. The default transport remains axios.
+Set `customFetchFn` in the REST client options to use native fetch or your own fetch-compatible wrapper. Both `SpotClient` and `FuturesClient` support it. The default transport remains axios.
 
 ```typescript
 import { SpotClient } from '@siebly/htx-api';
 
-const client = new SpotClient({ customFetch: fetch });
+const client = new SpotClient({ customFetchFn: fetch });
 
 // Cloudflare Workers with a service binding / egress fetcher:
 const workerClient = new SpotClient({
-  customFetch: (url, init) => env.MY_FETCHER.fetch(url, init),
+  customFetchFn: (url, init) => env.MY_FETCHER.fetch(url, init),
 });
 ```
 
 For authenticated requests, add `apiKey` and `apiSecret` from your server-side environment to the same options object. A wrapper can supply its own `signal` or `cache: 'no-store'` setting.
 
-Axios-only request options, adapters, agents, and interceptors are not applied in this mode. The `timeout` in the second constructor argument is supported through `AbortSignal.timeout()` when the runtime provides it. Responses and HTTP/API errors use the same SDK parsing as axios; errors thrown by your fetch function pass through unchanged. Binary and multipart request bodies are unsupported with `customFetch`; use the default axios transport for those endpoints.
+Axios-only request options, adapters, agents, and interceptors are not applied in this mode. The `timeout` in the second constructor argument is supported through `AbortSignal.timeout()` when the runtime provides it. Responses and HTTP/API errors use the same SDK parsing as axios; errors thrown by your fetch function pass through unchanged. Binary and multipart request bodies are unsupported with `customFetchFn`; use the default axios transport for those endpoints.
 
 Runtime transport headers (e.g. User-Agent, Accept-Encoding) can differ between axios and fetch.
 
-The structural `CustomFetch`, `CustomFetchRequestInit`, and `CustomFetchResponse` types are exported from the package. Where a WebSocket client uses REST options, pass `customFetch` inside `restOptions`; it does not change the WebSocket transport.
+The structural `CustomFetch`, `CustomFetchRequestInit`, and `CustomFetchResponse` types are exported from the package. Where a WebSocket client uses REST options, pass `customFetchFn` inside `restOptions`; it does not change the WebSocket transport.
 
 ## Browser/Frontend Usage
 
