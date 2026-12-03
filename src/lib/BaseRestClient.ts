@@ -9,6 +9,7 @@ import { neverGuard } from './misc-util.js';
 import {
   APIIDMain,
   APIIDMainKey,
+  assertCustomFetchFnParamsSupported,
   GenericAPIResponse,
   getBaseDomain,
   getRestBaseUrl,
@@ -16,6 +17,7 @@ import {
   REST_CLIENT_TYPE_ENUM,
   RestClientOptions,
   RestClientType,
+  sendCustomFetchFn,
   serializeParams,
 } from './requestUtils.js';
 import {
@@ -316,6 +318,10 @@ export abstract class BaseRestClient {
     // Sanity check to make sure it's only ever prefixed by one forward slash
     const requestUrl = isFullUrl ? endpoint : this.baseUrl + path;
 
+    if (typeof this.options.customFetchFn === 'function') {
+      assertCustomFetchFnParamsSupported(params);
+    }
+
     // Build a request and handle signature process
     const options = await this.buildRequest(
       method,
@@ -334,8 +340,44 @@ export abstract class BaseRestClient {
       );
     }
 
-    // Dispatch request
-    return axios(options)
+    // Await outside the response handler so caller-thrown fetch errors stay unchanged.
+    let request: Promise<
+      Pick<AxiosResponse, 'data' | 'status' | 'statusText' | 'headers'>
+    >;
+    if (typeof this.options.customFetchFn === 'function') {
+      const fetchFn = this.options.customFetchFn;
+      const headers = new axios.AxiosHeaders();
+      for (const [key, value] of Object.entries(options.headers || {})) {
+        if (value !== undefined && value !== null && value !== false) {
+          headers.set(key, String(value));
+        }
+      }
+      if (
+        options.data !== null &&
+        typeof options.data === 'object' &&
+        !headers.getContentType()
+      ) {
+        headers.setContentType('application/json');
+      }
+      const response = await sendCustomFetchFn(fetchFn, {
+        url: axios.getUri(options),
+        method: options.method,
+        headers,
+        data: options.data,
+        timeout: options.timeout,
+      });
+      request =
+        response.status >= 200 && response.status < 300
+          ? Promise.resolve(response)
+          : Promise.reject({
+              response,
+              message: `Request failed with status code ${response.status}`,
+            });
+    } else {
+      request = axios(options);
+    }
+
+    return request
       .then((response) => {
         const throwable = {
           method,
@@ -447,8 +489,18 @@ export abstract class BaseRestClient {
         throw e.message;
       }
 
+      // Preserve non-axios values thrown by response parsing or custom adapters.
+      if (!axios.isAxiosError(e)) {
+        throw e;
+      }
+
       // request made but no response received
-      throw e;
+      throw Object.assign(new Error(redactSignedUrl(e.message)), {
+        code: e.code,
+        name: e.name,
+        stack: redactSignedUrl(e.stack),
+        requestOptions: this.getDiagnosticRequestOptions(),
+      });
     }
 
     // The request was made and the server responded with a status code
@@ -470,6 +522,16 @@ export abstract class BaseRestClient {
         apiPassphrase: OMITTED_FROM_ERROR,
       },
       requestParams,
+    };
+  }
+
+  private getDiagnosticRequestOptions() {
+    // Exclude credentials, URLs, headers, custom signers, and unknown options.
+    return {
+      strictParamValidation: this.options.strictParamValidation,
+      parseExceptions: this.options.parseExceptions,
+      keepAlive: this.options.keepAlive,
+      keepAliveMsecs: this.options.keepAliveMsecs,
     };
   }
 

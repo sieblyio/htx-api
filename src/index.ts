@@ -1,5 +1,10 @@
 export * from './FuturesClient.js';
 export * from './lib/misc-util.js';
+export type {
+  CustomFetch,
+  CustomFetchRequestInit,
+  CustomFetchResponse,
+} from './lib/requestUtils.js';
 export { generateNewOrderID, getOrderIdPrefix } from './lib/requestUtils.js';
 export * from './lib/websocket/logger.js';
 export * from './lib/websocket/websocket-util.js';

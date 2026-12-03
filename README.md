@@ -1,4 +1,4 @@
-# Node.js & JavaScript SDK for HTX REST APIs & WebSockets
+# Node.js & JavaScript SDK for HTX (formerly Huobi) REST APIs & WebSockets
 
 [![Build & Test](https://github.com/sieblyio/htx-api/actions/workflows/e2etest.yml/badge.svg?branch=main)](https://github.com/sieblyio/htx-api/actions/workflows/e2etest.yml)
 [![npm version](https://img.shields.io/npm/v/%40siebly%2Fhtx-api)][1]
@@ -19,7 +19,7 @@
 
 [1]: https://www.npmjs.com/package/@siebly/htx-api
 
-Complete & robust JavaScript & Node.js SDK for the HTX REST APIs and WebSockets.
+Complete & robust JavaScript & Node.js SDK for the HTX (formerly Huobi) REST APIs and WebSockets.
 
 Take a look at our dedicated [HTX API quickstart guides for major frameworks and JavaScript runtimes](#frameworks--quickstart-guides).
 
@@ -63,6 +63,7 @@ Take a look at our dedicated [HTX API quickstart guides for major frameworks and
     - [Private WebSocket Streams](#private-websocket-streams)
     - [WebSocket API (WebsocketAPIClient)](#websocket-api-websocketapiclient)
 - [Customise Logging](#customise-logging)
+- [Edge runtimes / native fetch (optional)](#edge-runtimes--native-fetch-optional)
 - [Browser/Frontend Usage](#browserfrontend-usage)
   - [Vite and React](#vite-and-react)
   - [Next.js and server-side requests](#nextjs-and-server-side-requests)
@@ -563,6 +564,29 @@ const ws = new WebsocketClient(
 ```
 
 In rare situations, you may want to see the raw HTTP requests being built as well as the API response. These can be enabled by setting the `HTXTRACE` env var to `true`.
+
+## Edge runtimes / native fetch (optional)
+
+Set `customFetchFn` in the REST client options to use native fetch or your own fetch-compatible wrapper. Both `SpotClient` and `FuturesClient` support it. The default transport remains axios.
+
+```typescript
+import { SpotClient } from '@siebly/htx-api';
+
+const client = new SpotClient({ customFetchFn: fetch });
+
+// Cloudflare Workers with a service binding / egress fetcher:
+const workerClient = new SpotClient({
+  customFetchFn: (url, init) => env.MY_FETCHER.fetch(url, init),
+});
+```
+
+For authenticated requests, add `apiKey` and `apiSecret` from your server-side environment to the same options object. A wrapper can supply its own `signal` or `cache: 'no-store'` setting.
+
+Axios-only request options, adapters, agents, and interceptors are not applied in this mode. The `timeout` in the second constructor argument is supported through `AbortSignal.timeout()` when the runtime provides it. Responses and HTTP/API errors use the same SDK parsing as axios; errors thrown by your fetch function pass through unchanged. Binary and multipart request bodies are unsupported with `customFetchFn`; use the default axios transport for those endpoints.
+
+Runtime transport headers (e.g. User-Agent, Accept-Encoding) can differ between axios and fetch.
+
+The structural `CustomFetch`, `CustomFetchRequestInit`, and `CustomFetchResponse` types are exported from the package. Where a WebSocket client uses REST options, pass `customFetchFn` inside `restOptions`; it does not change the WebSocket transport.
 
 ## Browser/Frontend Usage
 
