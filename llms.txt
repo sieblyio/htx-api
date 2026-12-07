@@ -139,6 +139,88 @@ Files
 ================================================================
 
 ================
+File: examples/Derivatives/Private/account.ts
+================
+/* eslint-disable @typescript-eslint/no-unused-vars */
+import { FuturesClient } from '../../../src/index.js';
+⋮----
+// This example shows how to call HTX Derivatives API endpoints for ACCOUNT INFORMATION.
+⋮----
+/**
+ * import { FuturesClient } from '@siebly/htx-api';
+ */
+⋮----
+async function getLinearSwapAccountType()
+⋮----
+async function getCrossAccountInfo()
+⋮----
+async function getCrossPositions()
+⋮----
+async function getCrossFills()
+⋮----
+async function getMultiAssetAccountBalance()
+⋮----
+async function getFinancialRecords()
+⋮----
+async function transferLinearSwapInner()
+⋮----
+async function getMultiAssetPositions()
+⋮----
+// Uncomment the function you want to test:
+⋮----
+// getLinearSwapAccountType();
+// getCrossAccountInfo();
+// getCrossPositions();
+// getCrossFills();
+// getMultiAssetAccountBalance();
+// getFinancialRecords();
+// transferLinearSwapInner();
+// getMultiAssetPositions();
+
+================
+File: examples/Derivatives/Public/marketData.ts
+================
+/* eslint-disable @typescript-eslint/no-unused-vars */
+import { FuturesClient } from '../../../src/index.js';
+⋮----
+// This example shows how to call HTX Derivatives API endpoints for PUBLIC MARKET DATA
+// (linear swap, no authentication required).
+⋮----
+/**
+ * import { FuturesClient } from '@siebly/htx-api';
+ */
+⋮----
+async function getTimestamp()
+⋮----
+async function getAllTickers()
+⋮----
+async function getTickerByContract()
+⋮----
+async function getOrderBook()
+⋮----
+async function getKlines()
+⋮----
+async function getTradeHistory()
+⋮----
+async function getFundingRate()
+⋮----
+async function getContractInfo()
+⋮----
+async function getOpenInterest()
+⋮----
+// Uncomment the function you want to test:
+⋮----
+// getTimestamp();
+// getAllTickers();
+// getTickerByContract();
+// getOrderBook();
+// getKlines();
+// getTradeHistory();
+// getFundingRate();
+// getContractInfo();
+// getOpenInterest();
+
+================
 File: examples/Derivatives/WebSockets/publicWs.ts
 ================
 /* eslint-disable @typescript-eslint/no-unused-vars */
@@ -206,6 +288,22 @@ async function start()
    * Derivatives system/status websocket:
    * wss://api.hbdm.vn/center-notification by default.
    */
+
+================
+File: examples/Spot/Public/marketData.ts
+================
+import { SpotClient } from '../../../src/index.js';
+⋮----
+// This example shows how to call HTX Spot API endpoints with Node.js or TypeScript
+// using the npm module "@siebly/htx-api" for PUBLIC MARKET DATA (no authentication).
+⋮----
+/**
+ * import { SpotClient } from '@siebly/htx-api';
+ */
+⋮----
+// Public calls do not require API keys
+⋮----
+async function publicCalls()
 
 ================
 File: examples/Spot/WebSockets/publicWs.ts
@@ -518,102 +616,190 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ================
-File: examples/Derivatives/Private/account.ts
+File: examples/Derivatives/Private/orderManagement.ts
 ================
 /* eslint-disable @typescript-eslint/no-unused-vars */
 import { FuturesClient } from '../../../src/index.js';
 ⋮----
-// This example shows how to call HTX Derivatives API endpoints for ACCOUNT INFORMATION.
+// This example shows how to call HTX Derivatives API endpoints for ORDER MANAGEMENT.
 ⋮----
 /**
  * import { FuturesClient } from '@siebly/htx-api';
  */
 ⋮----
-async function getLinearSwapAccountType()
+async function getCrossOpenOrders()
 ⋮----
-async function getCrossAccountInfo()
+async function getCrossOrderInfo()
 ⋮----
-async function getCrossPositions()
+async function getCrossHistoryOrders()
 ⋮----
-async function getCrossFills()
+async function cancelCrossOrder()
 ⋮----
-async function getMultiAssetAccountBalance()
+async function cancelAllCrossOrders()
 ⋮----
-async function getFinancialRecords()
+async function setCancelAllAfter()
 ⋮----
-async function transferLinearSwapInner()
+async function cancelMultiAssetOrder()
 ⋮----
-async function getMultiAssetPositions()
+async function getMultiAssetOpenOrders()
 ⋮----
 // Uncomment the function you want to test:
 ⋮----
-// getLinearSwapAccountType();
-// getCrossAccountInfo();
-// getCrossPositions();
-// getCrossFills();
-// getMultiAssetAccountBalance();
-// getFinancialRecords();
-// transferLinearSwapInner();
-// getMultiAssetPositions();
+//getCrossOpenOrders();
+// getCrossOrderInfo();
+// getCrossHistoryOrders();
+// cancelCrossOrder();
+// cancelAllCrossOrders();
+// setCancelAllAfter();
+⋮----
+// getMultiAssetOpenOrders();
 
 ================
-File: examples/Derivatives/Public/marketData.ts
+File: examples/Derivatives/WebSockets/wsAPI.RAW.ts
+================
+// Raw low-level WS API example using WebsocketClient.sendWSAPIRequest().
+// Prefer WebsocketAPIClient for typed wrapper methods.
+⋮----
+import {
+  DefaultLogger,
+  LogParams,
+  WebsocketClient,
+  WS_KEY_MAP,
+} from '../../../src/index.js';
+⋮----
+// Install from npm in your own project:
+// import { WebsocketClient, WS_KEY_MAP } from '@siebly/htx-api';
+⋮----
+// console.log('trace', ...params);
+⋮----
+async function start()
+
+================
+File: examples/Spot/Private/account.ts
 ================
 /* eslint-disable @typescript-eslint/no-unused-vars */
-import { FuturesClient } from '../../../src/index.js';
-⋮----
-// This example shows how to call HTX Derivatives API endpoints for PUBLIC MARKET DATA
-// (linear swap, no authentication required).
-⋮----
-/**
- * import { FuturesClient } from '@siebly/htx-api';
- */
-⋮----
-async function getTimestamp()
-⋮----
-async function getAllTickers()
-⋮----
-async function getTickerByContract()
-⋮----
-async function getOrderBook()
-⋮----
-async function getKlines()
-⋮----
-async function getTradeHistory()
-⋮----
-async function getFundingRate()
-⋮----
-async function getContractInfo()
-⋮----
-async function getOpenInterest()
-⋮----
-// Uncomment the function you want to test:
-⋮----
-// getTimestamp();
-// getAllTickers();
-// getTickerByContract();
-// getOrderBook();
-// getKlines();
-// getTradeHistory();
-// getFundingRate();
-// getContractInfo();
-// getOpenInterest();
-
-================
-File: examples/Spot/Public/marketData.ts
-================
 import { SpotClient } from '../../../src/index.js';
 ⋮----
-// This example shows how to call HTX Spot API endpoints with Node.js or TypeScript
-// using the npm module "@siebly/htx-api" for PUBLIC MARKET DATA (no authentication).
+// This example shows how to call HTX Spot API endpoints for ACCOUNT INFORMATION.
 ⋮----
 /**
  * import { SpotClient } from '@siebly/htx-api';
  */
 ⋮----
-// Public calls do not require API keys
+/**
+ * HTX API uses API Key and API Secret.
+ *
+ * Example:
+ * {
+ *   apiKey: 'your-api-key',
+ *   apiSecret: 'your-api-secret',
+ * }
+ *
+ * API Key Permissions Required:
+ * - Read access for account and balance queries
+ */
 ⋮----
-async function publicCalls()
+async function getAccounts()
+⋮----
+// Use the spot account id for trading and balance queries
+⋮----
+async function getAccountBalance()
+⋮----
+async function getAccountValuation()
+⋮----
+async function getAssetValuation()
+⋮----
+async function getAccountLedger()
+⋮----
+async function getFeeRate()
+⋮----
+// Uncomment the function you want to test:
+⋮----
+// getAccountBalance();
+// getAccountValuation();
+// getAssetValuation();
+// getAccountLedger();
+// getFeeRate();
+
+================
+File: examples/Spot/Private/depositWithdraw.ts
+================
+/* eslint-disable @typescript-eslint/no-unused-vars */
+import { SpotClient } from '../../../src/index.js';
+⋮----
+// This example shows how to call HTX Spot API endpoints for DEPOSIT AND WITHDRAWAL.
+⋮----
+/**
+ * import { SpotClient } from '@siebly/htx-api';
+ */
+⋮----
+async function getDepositAddress()
+⋮----
+async function getWithdrawQuota()
+⋮----
+async function getWithdrawAddress()
+⋮----
+async function submitWithdraw()
+⋮----
+async function getDepositWithdrawHistory()
+⋮----
+async function cancelWithdraw()
+⋮----
+async function transferSpotToFutures()
+⋮----
+async function transferToSubUser()
+⋮----
+// Uncomment the function you want to test:
+⋮----
+// getWithdrawQuota();
+// getWithdrawAddress();
+// submitWithdraw();
+// getDepositWithdrawHistory();
+// cancelWithdraw();
+// transferSpotToFutures();
+// transferToSubUser();
+
+================
+File: examples/Spot/Private/orderManagement.ts
+================
+/* eslint-disable @typescript-eslint/no-unused-vars */
+import { SpotClient } from '../../../src/index.js';
+⋮----
+// This example shows how to call HTX Spot API endpoints for ORDER MANAGEMENT.
+⋮----
+/**
+ * import { SpotClient } from '@siebly/htx-api';
+ */
+⋮----
+async function getOpenOrders()
+⋮----
+async function getOpenOrdersByClientId()
+⋮----
+async function getOrderHistory()
+⋮----
+async function getOrderHistory48h()
+⋮----
+async function getMatchResults()
+⋮----
+async function cancelOrderById()
+⋮----
+async function cancelOrderByClientId()
+⋮----
+async function cancelAllOrders()
+⋮----
+async function setCancelAllAfter()
+⋮----
+// Uncomment the function you want to test:
+⋮----
+// getOpenOrders();
+// getOpenOrdersByClientId();
+// getOrderHistory();
+// getOrderHistory48h();
+// etMatchResults();
+// cancelOrderById();
+// cancelOrderByClientId();
+// cancelAllOrders();
+// setCancelAllAfter();
 
 ================
 File: examples/Spot/WebSockets/privateWs.ts
@@ -3381,43 +3567,52 @@ A proxy changes the network route and egress IP. HTX still applies the account's
 - Follow SDK updates and open issues in the [`sieblyio/htx-api` repository](https://github.com/sieblyio/htx-api).
 
 ================
-File: examples/Derivatives/Private/orderManagement.ts
+File: examples/Derivatives/Private/submitOrder.ts
 ================
 /* eslint-disable @typescript-eslint/no-unused-vars */
 import { FuturesClient } from '../../../src/index.js';
 ⋮----
-// This example shows how to call HTX Derivatives API endpoints for ORDER MANAGEMENT.
+// This example shows how to call HTX Derivatives API endpoints for SUBMITTING ORDERS.
 ⋮----
 /**
  * import { FuturesClient } from '@siebly/htx-api';
  */
 ⋮----
-async function getCrossOpenOrders()
+async function submitLinearSwapIsolatedOrder()
 ⋮----
-async function getCrossOrderInfo()
+async function submitLinearSwapCrossOrder()
 ⋮----
-async function getCrossHistoryOrders()
+async function submitLinearSwapIsolatedBatchOrders()
 ⋮----
-async function cancelCrossOrder()
+async function submitLinearSwapCrossBatchOrders()
 ⋮----
-async function cancelAllCrossOrders()
+async function submitMultiAssetOrder()
 ⋮----
-async function setCancelAllAfter()
+async function submitMultiAssetBatchOrders()
 ⋮----
-async function cancelMultiAssetOrder()
+async function submitCoinMDeliveryOrder()
 ⋮----
-async function getMultiAssetOpenOrders()
+async function submitCoinMDeliveryBatchOrders()
+⋮----
+async function submitCoinMPerpOrder()
+⋮----
+async function submitCoinMPerpBatchOrders()
+⋮----
+async function submitCoinMPerpLightningCloseOrder()
 ⋮----
 // Uncomment the function you want to test:
 ⋮----
-//getCrossOpenOrders();
-// getCrossOrderInfo();
-// getCrossHistoryOrders();
-// cancelCrossOrder();
-// cancelAllCrossOrders();
-// setCancelAllAfter();
-⋮----
-// getMultiAssetOpenOrders();
+// submitLinearSwapIsolatedOrder();
+// submitLinearSwapCrossOrder();
+// submitLinearSwapIsolatedBatchOrders();
+// submitLinearSwapCrossBatchOrders();
+//submitMultiAssetOrder();
+// submitMultiAssetBatchOrders();
+// submitCoinMDeliveryOrder();
+// submitCoinMDeliveryBatchOrders();
+// submitCoinMPerpOrder();
+// submitCoinMPerpBatchOrders();
+// submitCoinMPerpLightningCloseOrder();
 
 ================
 File: examples/Derivatives/WebSockets/privateWs.ts
@@ -3465,11 +3660,82 @@ async function start()
    */
 
 ================
-File: examples/Derivatives/WebSockets/wsAPI.RAW.ts
+File: examples/Derivatives/WebSockets/wsAPI.ts
 ================
-// Raw low-level WS API example using WebsocketClient.sendWSAPIRequest().
-// Prefer WebsocketAPIClient for typed wrapper methods.
+/* eslint-disable @typescript-eslint/no-unused-vars */
+// Typed derivatives WS API example using WebsocketAPIClient.
 ⋮----
+import {
+  DefaultLogger,
+  LogParams,
+  WebsocketAPIClient,
+  WS_KEY_MAP,
+} from '../../../src/index.js';
+⋮----
+// Install from npm in your own project:
+// import { WebsocketAPIClient, WS_KEY_MAP } from '@siebly/htx-api';
+⋮----
+// console.log('trace', ...params);
+⋮----
+async function start()
+⋮----
+/**
+   * Optional: authenticate any trade websocket before the first request.
+   * The first WS API request will also connect/authenticate automatically.
+   */
+// await client.getWSClient().connectWSAPI(WS_KEY_MAP.linearSwapTrade);
+// await client.getWSClient().connectWSAPI(WS_KEY_MAP.coinDeliveryTrade);
+// await client.getWSClient().connectWSAPI(WS_KEY_MAP.coinSwapTrade);
+⋮----
+/**
+   * These are live trading commands. Keep this false until the params below
+   * have been reviewed for your account, contract, and order intent.
+   */
+
+================
+File: examples/Spot/Private/submitOrder.ts
+================
+/* eslint-disable @typescript-eslint/no-unused-vars */
+import { SpotClient } from '../../../src/index.js';
+⋮----
+// This example shows how to call HTX Spot API endpoints for SUBMITTING ORDERS.
+⋮----
+/**
+ * import { SpotClient } from '@siebly/htx-api';
+ */
+⋮----
+/**
+ * HTX API uses API Key and API Secret.
+ *
+ * API Key Permissions Required: Trade permission (create orders)
+ */
+/* const client = new SpotClient({
+  apiKey: process.env.API_SPOT_KEY || 'insertApiKeyHere',
+  apiSecret: process.env.API_SPOT_SECRET || 'insertApiSecretHere',
+}); */
+⋮----
+async function getSpotAccountId(): Promise<string | number | undefined>
+⋮----
+async function submitMarketOrder()
+⋮----
+amount: '1', // buy-market amount is quote currency value (USDT)
+⋮----
+async function submitLimitOrder()
+⋮----
+async function submitLimitMakerOrder()
+⋮----
+async function submitBatchOrders()
+⋮----
+// Uncomment the function you want to test:
+⋮----
+// submitMarketOrder();
+// submitLimitOrder();
+// submitLimitMakerOrder();
+// submitBatchOrders();
+
+================
+File: examples/Spot/WebSockets/wsAPI.RAW.ts
+================
 import {
   DefaultLogger,
   LogParams,
@@ -3483,133 +3749,17 @@ import {
 // console.log('trace', ...params);
 ⋮----
 async function start()
-
-================
-File: examples/Spot/Private/account.ts
-================
-/* eslint-disable @typescript-eslint/no-unused-vars */
-import { SpotClient } from '../../../src/index.js';
-⋮----
-// This example shows how to call HTX Spot API endpoints for ACCOUNT INFORMATION.
 ⋮----
 /**
- * import { SpotClient } from '@siebly/htx-api';
- */
+   * WebsocketClient can send low-level WS API request/response commands with
+   * sendWSAPIRequest(). Use WebsocketAPIClient if you prefer typed wrapper
+   * methods for the same trading commands.
+   */
 ⋮----
 /**
- * HTX API uses API Key and API Secret.
- *
- * Example:
- * {
- *   apiKey: 'your-api-key',
- *   apiSecret: 'your-api-secret',
- * }
- *
- * API Key Permissions Required:
- * - Read access for account and balance queries
- */
-⋮----
-async function getAccounts()
-⋮----
-// Use the spot account id for trading and balance queries
-⋮----
-async function getAccountBalance()
-⋮----
-async function getAccountValuation()
-⋮----
-async function getAssetValuation()
-⋮----
-async function getAccountLedger()
-⋮----
-async function getFeeRate()
-⋮----
-// Uncomment the function you want to test:
-⋮----
-// getAccountBalance();
-// getAccountValuation();
-// getAssetValuation();
-// getAccountLedger();
-// getFeeRate();
-
-================
-File: examples/Spot/Private/depositWithdraw.ts
-================
-/* eslint-disable @typescript-eslint/no-unused-vars */
-import { SpotClient } from '../../../src/index.js';
-⋮----
-// This example shows how to call HTX Spot API endpoints for DEPOSIT AND WITHDRAWAL.
-⋮----
-/**
- * import { SpotClient } from '@siebly/htx-api';
- */
-⋮----
-async function getDepositAddress()
-⋮----
-async function getWithdrawQuota()
-⋮----
-async function getWithdrawAddress()
-⋮----
-async function submitWithdraw()
-⋮----
-async function getDepositWithdrawHistory()
-⋮----
-async function cancelWithdraw()
-⋮----
-async function transferSpotToFutures()
-⋮----
-async function transferToSubUser()
-⋮----
-// Uncomment the function you want to test:
-⋮----
-// getWithdrawQuota();
-// getWithdrawAddress();
-// submitWithdraw();
-// getDepositWithdrawHistory();
-// cancelWithdraw();
-// transferSpotToFutures();
-// transferToSubUser();
-
-================
-File: examples/Spot/Private/orderManagement.ts
-================
-/* eslint-disable @typescript-eslint/no-unused-vars */
-import { SpotClient } from '../../../src/index.js';
-⋮----
-// This example shows how to call HTX Spot API endpoints for ORDER MANAGEMENT.
-⋮----
-/**
- * import { SpotClient } from '@siebly/htx-api';
- */
-⋮----
-async function getOpenOrders()
-⋮----
-async function getOpenOrdersByClientId()
-⋮----
-async function getOrderHistory()
-⋮----
-async function getOrderHistory48h()
-⋮----
-async function getMatchResults()
-⋮----
-async function cancelOrderById()
-⋮----
-async function cancelOrderByClientId()
-⋮----
-async function cancelAllOrders()
-⋮----
-async function setCancelAllAfter()
-⋮----
-// Uncomment the function you want to test:
-⋮----
-// getOpenOrders();
-// getOpenOrdersByClientId();
-// getOrderHistory();
-// getOrderHistory48h();
-// etMatchResults();
-// cancelOrderById();
-// cancelOrderByClientId();
-// cancelAllOrders();
-// setCancelAllAfter();
+   * Optional: connect/authenticate before the first request.
+   */
+// await client.connectWSAPI(WS_KEY_MAP.spotTrade);
 
 ================
 File: src/lib/websocket/type-guards.ts
@@ -4338,154 +4488,51 @@ verbose: true, // report individual test
 // watchman: true,
 
 ================
-File: examples/Derivatives/Private/submitOrder.ts
+File: examples/Spot/WebSockets/wsAPI.ts
 ================
 /* eslint-disable @typescript-eslint/no-unused-vars */
-import { FuturesClient } from '../../../src/index.js';
-⋮----
-// This example shows how to call HTX Derivatives API endpoints for SUBMITTING ORDERS.
-⋮----
-/**
- * import { FuturesClient } from '@siebly/htx-api';
- */
-⋮----
-async function submitLinearSwapIsolatedOrder()
-⋮----
-async function submitLinearSwapCrossOrder()
-⋮----
-async function submitLinearSwapIsolatedBatchOrders()
-⋮----
-async function submitLinearSwapCrossBatchOrders()
-⋮----
-async function submitMultiAssetOrder()
-⋮----
-async function submitMultiAssetBatchOrders()
-⋮----
-async function submitCoinMDeliveryOrder()
-⋮----
-async function submitCoinMDeliveryBatchOrders()
-⋮----
-async function submitCoinMPerpOrder()
-⋮----
-async function submitCoinMPerpBatchOrders()
-⋮----
-async function submitCoinMPerpLightningCloseOrder()
-⋮----
-// Uncomment the function you want to test:
-⋮----
-// submitLinearSwapIsolatedOrder();
-// submitLinearSwapCrossOrder();
-// submitLinearSwapIsolatedBatchOrders();
-// submitLinearSwapCrossBatchOrders();
-//submitMultiAssetOrder();
-// submitMultiAssetBatchOrders();
-// submitCoinMDeliveryOrder();
-// submitCoinMDeliveryBatchOrders();
-// submitCoinMPerpOrder();
-// submitCoinMPerpBatchOrders();
-// submitCoinMPerpLightningCloseOrder();
-
-================
-File: examples/Derivatives/WebSockets/wsAPI.ts
-================
-/* eslint-disable @typescript-eslint/no-unused-vars */
-// Typed derivatives WS API example using WebsocketAPIClient.
-⋮----
 import {
   DefaultLogger,
   LogParams,
   WebsocketAPIClient,
-  WS_KEY_MAP,
 } from '../../../src/index.js';
 ⋮----
 // Install from npm in your own project:
-// import { WebsocketAPIClient, WS_KEY_MAP } from '@siebly/htx-api';
+// import { WebsocketAPIClient } from '@siebly/htx-api';
 ⋮----
 // console.log('trace', ...params);
 ⋮----
 async function start()
 ⋮----
 /**
-   * Optional: authenticate any trade websocket before the first request.
+   * The WebsocketAPIClient is a typed REST-like wrapper for WS API
+   * request/response trading methods. It uses an embedded WebsocketClient for
+   * connection management and authentication.
+   */
+⋮----
+/**
+   * Optional: authenticate the spot trade websocket before the first request.
    * The first WS API request will also connect/authenticate automatically.
    */
-// await client.getWSClient().connectWSAPI(WS_KEY_MAP.linearSwapTrade);
-// await client.getWSClient().connectWSAPI(WS_KEY_MAP.coinDeliveryTrade);
-// await client.getWSClient().connectWSAPI(WS_KEY_MAP.coinSwapTrade);
+// await client.getWSClient().connectWSAPI(WS_KEY_MAP.spotTrade);
 ⋮----
 /**
    * These are live trading commands. Keep this false until the params below
-   * have been reviewed for your account, contract, and order intent.
-   */
-
-================
-File: examples/Spot/Private/submitOrder.ts
-================
-/* eslint-disable @typescript-eslint/no-unused-vars */
-import { SpotClient } from '../../../src/index.js';
-⋮----
-// This example shows how to call HTX Spot API endpoints for SUBMITTING ORDERS.
-⋮----
-/**
- * import { SpotClient } from '@siebly/htx-api';
- */
-⋮----
-/**
- * HTX API uses API Key and API Secret.
- *
- * API Key Permissions Required: Trade permission (create orders)
- */
-/* const client = new SpotClient({
-  apiKey: process.env.API_SPOT_KEY || 'insertApiKeyHere',
-  apiSecret: process.env.API_SPOT_SECRET || 'insertApiSecretHere',
-}); */
-⋮----
-async function getSpotAccountId(): Promise<string | number | undefined>
-⋮----
-async function submitMarketOrder()
-⋮----
-amount: '1', // buy-market amount is quote currency value (USDT)
-⋮----
-async function submitLimitOrder()
-⋮----
-async function submitLimitMakerOrder()
-⋮----
-async function submitBatchOrders()
-⋮----
-// Uncomment the function you want to test:
-⋮----
-// submitMarketOrder();
-// submitLimitOrder();
-// submitLimitMakerOrder();
-// submitBatchOrders();
-
-================
-File: examples/Spot/WebSockets/wsAPI.RAW.ts
-================
-import {
-  DefaultLogger,
-  LogParams,
-  WebsocketClient,
-  WS_KEY_MAP,
-} from '../../../src/index.js';
-⋮----
-// Install from npm in your own project:
-// import { WebsocketClient, WS_KEY_MAP } from '@siebly/htx-api';
-⋮----
-// console.log('trace', ...params);
-⋮----
-async function start()
-⋮----
-/**
-   * WebsocketClient can send low-level WS API request/response commands with
-   * sendWSAPIRequest(). Use WebsocketAPIClient if you prefer typed wrapper
-   * methods for the same trading commands.
+   * have been reviewed for your account, symbol, and order intent.
    */
 ⋮----
-/**
-   * Optional: connect/authenticate before the first request.
-   */
-// await client.connectWSAPI(WS_KEY_MAP.spotTrade);
+//
+// Example of a custom order ID:
+// to make your own, always include the prefix:
+// 'client-order-id': `${client.getOrderIdPrefix()}${Date.now()}`,
+//
+// or to generate a new unique order ID:
+// 'client-order-id': client.generateNewOrderID(),
+//
+// Note: if you do use the client-order-id, it must be prefixed with `client.getOrderIdPrefix()` and unique. `client.generateNewOrderID()` is the recommended way to generate a unique order ID.
+// Do not store state in custom order IDs. They are best used as look-up keys for a local state cache.
+// For more guidance refer to the best practices on Siebly.io:
+// https://siebly.io/reference/glossary#custom-order-id
 
 ================
 File: src/lib/BaseWSClient.ts
@@ -9672,53 +9719,6 @@ public validateOrderId(
   ): void
 
 ================
-File: examples/Spot/WebSockets/wsAPI.ts
-================
-/* eslint-disable @typescript-eslint/no-unused-vars */
-import {
-  DefaultLogger,
-  LogParams,
-  WebsocketAPIClient,
-} from '../../../src/index.js';
-⋮----
-// Install from npm in your own project:
-// import { WebsocketAPIClient } from '@siebly/htx-api';
-⋮----
-// console.log('trace', ...params);
-⋮----
-async function start()
-⋮----
-/**
-   * The WebsocketAPIClient is a typed REST-like wrapper for WS API
-   * request/response trading methods. It uses an embedded WebsocketClient for
-   * connection management and authentication.
-   */
-⋮----
-/**
-   * Optional: authenticate the spot trade websocket before the first request.
-   * The first WS API request will also connect/authenticate automatically.
-   */
-// await client.getWSClient().connectWSAPI(WS_KEY_MAP.spotTrade);
-⋮----
-/**
-   * These are live trading commands. Keep this false until the params below
-   * have been reviewed for your account, symbol, and order intent.
-   */
-⋮----
-//
-// Example of a custom order ID:
-// to make your own, always include the prefix:
-// 'client-order-id': `${client.getOrderIdPrefix()}${Date.now()}`,
-//
-// or to generate a new unique order ID:
-// 'client-order-id': client.generateNewOrderID(),
-//
-// Note: if you do use the client-order-id, it must be prefixed with `client.getOrderIdPrefix()` and unique. `client.generateNewOrderID()` is the recommended way to generate a unique order ID.
-// Do not store state in custom order IDs. They are best used as look-up keys for a local state cache.
-// For more guidance refer to the best practices on Siebly.io:
-// https://siebly.io/reference/glossary#custom-order-id
-
-================
 File: src/lib/websocket/websocket-util.ts
 ================
 import { MessageEventLike } from '../../types/websockets/ws-events.js';
@@ -9886,6 +9886,43 @@ Buffer?:
 File: src/index.ts
 ================
 
+
+================
+File: .gitignore
+================
+!.gitkeep
+.DS_Store
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+lerna-debug.log*
+report.[0-9]*.[0-9]*.[0-9]*.[0-9]*.json
+pids
+*.pid
+*.seed
+*.pid.lock
+node_modules/
+.npm
+.eslintcache
+.node_repl_history
+*.tgz
+.yarn-integrity
+.env
+.env.test
+.cache
+dist
+bundleReport.html
+.history/
+examples/ignoreme
+localtest.sh
+repomix.sh
+doc
+.cursor/
+futuresOrder2.ts
+.vscode/
+WSWIP.md
+.tmp-packed*
 
 ================
 File: src/types/request/spot.types.ts
@@ -12646,43 +12683,6 @@ export interface SpotUniversalTransferRecord {
   to_asset_type?: string;
   transfer_time?: number;
 }
-
-================
-File: .gitignore
-================
-!.gitkeep
-.DS_Store
-*.log
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-lerna-debug.log*
-report.[0-9]*.[0-9]*.[0-9]*.[0-9]*.json
-pids
-*.pid
-*.seed
-*.pid.lock
-node_modules/
-.npm
-.eslintcache
-.node_repl_history
-*.tgz
-.yarn-integrity
-.env
-.env.test
-.cache
-dist
-bundleReport.html
-.history/
-examples/ignoreme
-localtest.sh
-repomix.sh
-doc
-.cursor/
-futuresOrder2.ts
-.vscode/
-WSWIP.md
-.tmp-packed*
 
 ================
 File: src/lib/requestUtils.ts
@@ -17003,438 +17003,6 @@ export interface FuturesCopyTraderApikey {
 }
 
 ================
-File: src/lib/BaseRestClient.ts
-================
-/* eslint-disable @typescript-eslint/no-explicit-any */
-import axios, { AxiosRequestConfig, AxiosResponse, Method } from 'axios';
-⋮----
-import {
-  configureHttpsKeepAlive,
-  DEFAULT_REQUEST_HEADERS,
-} from './https-agent.js';
-import { neverGuard } from './misc-util.js';
-import {
-  APIIDMain,
-  APIIDMainKey,
-  assertCustomFetchFnParamsSupported,
-  GenericAPIResponse,
-  getBaseDomain,
-  getRestBaseUrl,
-  isEmptyObject,
-  REST_CLIENT_TYPE_ENUM,
-  RestClientOptions,
-  RestClientType,
-  sendCustomFetchFn,
-  serializeParams,
-} from './requestUtils.js';
-import {
-  checkWebCryptoAPISupported,
-  getSignKeyType,
-  SignAlgorithm,
-  SignEncodeMethod,
-  signMessage,
-  SignMessageOptions,
-} from './webCryptoAPI.js';
-⋮----
-function redactSignedUrl(url: string | undefined): string | undefined
-⋮----
-interface SignedRequest<
-  T extends object | undefined = object,
-  TReqData = object,
-  TReqQuery = object,
-> {
-  originalParams: T;
-  paramsWithSign?: T & { sign: string };
-  // all request params intended for request body (e.g. POST)
-  requestData?: TReqData;
-  // all params intended for request query string (e.g. GET)
-  requestQuery?: TReqQuery;
-  serializedParams: string;
-  sign: string;
-  queryParamsWithSign: string;
-  timestamp: number;
-  recvWindow: number;
-}
-⋮----
-// all request params intended for request body (e.g. POST)
-⋮----
-// all params intended for request query string (e.g. GET)
-⋮----
-interface UnsignedRequest<T extends object | undefined = object> {
-  originalParams: T;
-  paramsWithSign: T;
-  queryParamsWithSign: undefined;
-}
-⋮----
-type SignMethod = 'htx';
-⋮----
-/**
- * Some requests require some params to be in the query string and some in the body. Some even support passing params via headers.
- * This type anticipates these are possible in any combination.
- *
- * The request builder will automatically handle where parameters should go.
- */
-type ParamsInQueryBodyOrHeader = {
-  query?: object;
-  body?: object;
-  headers?: object;
-};
-⋮----
-// request: {
-//   url: response.config.url,
-//   method: response.config.method,
-//   data: response.config.data,
-//   headers: response.config.headers,
-// },
-⋮----
-/**
- * Impure, mutates params to remove any values that have a key but are undefined.
- */
-function deleteUndefinedValues(params?: any): void
-⋮----
-export abstract class BaseRestClient
-⋮----
-// A unique incrementing nonce
-⋮----
-/** Defines the client type (affecting how requests & signatures behave) */
-abstract getClientType(): RestClientType;
-⋮----
-/**
-   * Create an instance of the REST client. Pass API credentials in the object in the first parameter.
-   * @param {RestClientOptions} [restClientOptions={}] options to configure REST API connectivity
-   * @param {AxiosRequestConfig} [networkOptions={}] HTTP networking options for axios
-   */
-constructor(
-    restClientOptions: RestClientOptions = {},
-    networkOptions: AxiosRequestConfig = {},
-  )
-⋮----
-/** Throw errors if any request params are empty */
-⋮----
-/** in ms == 5 minutes by default */
-⋮----
-/** inject custom request options based on axios specs - see axios docs for more guidance on AxiosRequestConfig: https://github.com/axios/axios#request-config */
-⋮----
-// Check Web Crypto API support when credentials are provided
-⋮----
-// Throw if one of the 3 values is missing, but at least one of them is set
-⋮----
-/**
-   * Generates a timestamp for signing API requests.
-   *
-   * This method can be overridden or customized using `customTimestampFn`
-   * to implement a custom timestamp synchronization mechanism.
-   * If no custom function is provided, it defaults to the current system time.
-   */
-private getSignTimestampMs(): number
-⋮----
-private getNextRequestNonce(): string
-⋮----
-private hasValidCredentials()
-⋮----
-setAccessToken(newAccessToken: string)
-⋮----
-hasAccessToken(): boolean
-⋮----
-protected get(endpoint: string, params?: object)
-⋮----
-// GET only supports params in the query string
-⋮----
-protected post(endpoint: string, params?: ParamsInQueryBodyOrHeader)
-⋮----
-protected getPrivate(endpoint: string, params?: object)
-⋮----
-// GET only supports params in the query string
-⋮----
-protected postPrivate(endpoint: string, params?: ParamsInQueryBodyOrHeader)
-⋮----
-protected deletePrivate(
-    endpoint: string,
-    params?: ParamsInQueryBodyOrHeader,
-  )
-⋮----
-protected putPrivate(endpoint: string, params?: ParamsInQueryBodyOrHeader)
-⋮----
-// protected patchPrivate(endpoint: string, params?: any) {
-protected patchPrivate(endpoint: string, params?: ParamsInQueryBodyOrHeader)
-⋮----
-/**
-   * @private Make a HTTP request to a specific endpoint. Private endpoint API calls are automatically signed.
-   */
-private async _call(
-    method: Method,
-    endpoint: string,
-    params?: ParamsInQueryBodyOrHeader,
-    isPublicApi?: boolean,
-  ): GenericAPIResponse
-⋮----
-// Sanity check to make sure it's only ever prefixed by one forward slash
-⋮----
-// Build a request and handle signature process
-⋮----
-// Await outside the response handler so caller-thrown fetch errors stay unchanged.
-⋮----
-/**
-           * Throw if response contains error (SPOT), e.g:
-           * {
-           *    status: 'error',
-           *    'err-code': 'api-signature-not-valid',
-           *    'err-msg': 'Signature not valid: API key has no permission [API Key没有权限]',
-           *    data: null
-           * }
-           */
-⋮----
-// const res = {
-//   result: 'error',
-//   error: 'authenticationError',
-//   serverTime: '2025-10-29T15:02:39.341Z',
-// };
-⋮----
-// futures exceptions, e.g.
-// data: {
-//   code: 403,
-//   msg: 'Incorrect signature method [错误的签名方法]',
-//   data: null,
-//   ts: 1775823398810
-// }
-// 6001, The Single-Asset Collateral mode is temporarily unavailable.
-⋮----
-// A successful batch request may contain both accepted and
-// rejected orders. Return the full response so callers can
-// handle data.success and data.errors independently.
-⋮----
-/**
-   * @private generic handler to parse request exceptions
-   */
-parseException(e: any, requestParams: any): unknown
-⋮----
-// Something happened in setting up the request that triggered an error
-⋮----
-// Preserve non-axios values thrown by response parsing or custom adapters.
-⋮----
-// request made but no response received
-⋮----
-// The request was made and the server responded with a status code
-// that falls out of the range of 2xx
-⋮----
-// console.error('err: ', response?.data);
-⋮----
-// Prevent credentials from leaking into error messages
-⋮----
-private getDiagnosticRequestOptions()
-⋮----
-// Exclude credentials, URLs, headers, custom signers, and unknown options.
-⋮----
-private async signMessage(
-    paramsStr: string,
-    secret: string,
-    method: SignEncodeMethod,
-    algorithm: SignAlgorithm,
-    options?: SignMessageOptions,
-  ): Promise<string>
-⋮----
-/**
-   * @private sign request and set recv window
-   */
-private async signRequest<
-    T extends ParamsInQueryBodyOrHeader | undefined = object,
-  >(
-    domain: string,
-    data: T,
-    endpoint: string,
-    method: Method,
-    signMethod: SignMethod,
-  ): Promise<SignedRequest<T>>
-⋮----
-// Don't prefix with ? as part of sign. Prefix after sign
-⋮----
-// Array values are repeated into key value pairs
-// E.g. orderIds:[1,2] becomes orderIds=1&orderIds=2
-⋮----
-// const isFuturesRequest =
-//   clientType === REST_CLIENT_TYPE_ENUM.futures ||
-//   clientType === REST_CLIENT_TYPE_ENUM.futuresAWS ||
-//   clientType === REST_CLIENT_TYPE_ENUM.futuresAlt1;
-⋮----
-// const isSpotRequest =
-//   clientType === REST_CLIENT_TYPE_ENUM.spot ||
-//   clientType === REST_CLIENT_TYPE_ENUM.spotAWS;
-⋮----
-// The 'timestamp' should be formated as 'YYYY-MM-DDThh:mm:ss' // and URL encoded.
-⋮----
-.split('.')[0]; // Remove milliseconds from ISO string
-⋮----
-// HTX spot signs auth params plus GET query params. POST body stays unsigned.
-⋮----
-// // Only sign when no access token is provided
-// if (!this.hasAccessToken()) {
-//   try {
-//     const signMessageInput =
-//       endpoint + (await hashMessage(signInput, 'binary', 'SHA-256'));
-⋮----
-//     // node:crypto equivalent
-//     // const sign = createHmac(
-//     //   'sha512',
-//     //   Buffer.from(this.apiSecret!, 'base64'),
-//     // )
-//     //   .update(signMessage, 'binary')
-//     //   .digest('base64');
-⋮----
-//     const sign = await this.signMessage(
-//       signMessageInput,
-//       this.apiSecret!,
-//       'base64',
-//       'SHA-512',
-//       {
-//         isSecretB64Encoded: true,
-//         isInputBinaryString: true,
-//       },
-//     );
-⋮----
-//     res.sign = sign;
-//   } catch (error) {
-//     // Check if this is a base64 decoding error (invalid API credentials)
-//     if (
-//       error instanceof Error &&
-//       (error.name === 'InvalidCharacterError' ||
-//         error.message?.includes('Invalid character'))
-//     ) {
-//       const credentialError = new Error(
-//         'Failed to sign request: Invalid API credentials detected.\n\n' +
-//           '⚠️  PLEASE CHECK YOUR API KEY AND SECRET:\n' +
-//           '   - Ensure your API Secret is a valid base64-encoded string\n' +
-//           '   - HTX provides API secrets in base64 format\n\n' +
-//           `Original error: ${error.message}\n` +
-//           `Stack trace: ${error.stack}`,
-//       );
-//       credentialError.name = 'InvalidCredentialsError';
-//       throw credentialError;
-//     }
-//     // Re-throw other errors as-is
-//     throw error;
-//   }
-// }
-⋮----
-private async prepareSignParams<TParams extends object | undefined>(
-    domain: string,
-    method: Method,
-    endpoint: string,
-    signMethod: SignMethod,
-    params?: TParams,
-    isPublicApi?: true,
-  ): Promise<UnsignedRequest<TParams>>;
-⋮----
-private async prepareSignParams<TParams extends object | undefined>(
-    domain: string,
-    method: Method,
-    endpoint: string,
-    signMethod: SignMethod,
-    params?: TParams,
-    isPublicApi?: false | undefined,
-  ): Promise<SignedRequest<TParams>>;
-⋮----
-private async prepareSignParams<TParams extends object | undefined>(
-    domain: string,
-    method: Method,
-    endpoint: string,
-    signMethod: SignMethod,
-    params?: TParams,
-    isPublicApi?: boolean,
-  )
-⋮----
-/** Returns an axios request object. Handles signing process automatically if this is a private API call */
-private async buildRequest(
-    method: Method,
-    endpoint: string,
-    domain: string,
-    url: string,
-    params?: ParamsInQueryBodyOrHeader,
-    isPublicApi?: boolean,
-  ): Promise<AxiosRequestConfig>
-⋮----
-// console.log('signResult->pre', {
-//   url,
-//   method,
-//   endpoint,
-//   params,
-//   isPublicApi,
-// });
-⋮----
-// console.log('signResult', signResult);
-⋮----
-// spot: https://www.htx.com/en-us/opend/newApiPages/?id=419
-/**
-         * All params go in query string. E.g. these params:
-         * AccessKeyId=e2xxxxxx-99xxxxxx-84xxxxxx-7xxxx
-         * order-id=1234567890
-         * SignatureMethod=Ed25519
-         * SignatureVersion=2
-         * Timestamp=2017-05-11T15%3A19%3A30
-         *
-         * Become:
-         * https://api.huobi.pro/v1/order/orders?AccessKeyId=e2xxxxxx-99xxxxxx-84xxxxxx-7xxxx&order-id=1234567890&SignatureMethod=Ed25519&SignatureVersion=2&Timestamp=2017-05-11T15%3A19%3A30&Signature=4F65x5A2bLyMWVQj3Aqp%2BB4w%2BivaA7n5Oi2SuYtCJ9o%3D
-         *
-         * Ed25519 or HmacSHA256
-         *
-         * - GET request: All parameters are included in URL, and do not carry body(content-length>0), in otherwise will return 403 error code.
-         * - POST request: All parameters are formatted as JSON and put int the request body
-         *
-         * Rate limit headers, TODO: It is suggested to read HTTP Header X-HB-RateLimit-Requests-Remain and X-HB-RateLimit-Requests-Expire to get the remaining count of request and the expire time for current rate limit time window, then you can adjust the API access rate dynamically.
-         * The new version rate limit is applied on UID basis, which means, the overall access rate, from all API keys under same UID, to single endpoint, shouldn’t exceed the rate limit applied on that endpoint.
-         */
-⋮----
-// 'API-Key': this.apiKey,
-// 'API-Sign': signResult.sign,
-⋮----
-// GET With signature: https://github.com/HuobiRDCenter/huobi_Python/blob/master/huobi/connection/restapi_sync_client.py#L57
-⋮----
-// console.log('signParams for GET WITH SIGN: ', signResult);
-⋮----
-// GET, No signature: https://github.com/HuobiRDCenter/huobi_Python/blob/master/huobi/connection/restapi_sync_client.py#L44
-⋮----
-// spot: https://www.htx.com/en-us/opend/newApiPages/?id=419
-/**
-         * All params go in query string. E.g. these params:
-         * AccessKeyId=e2xxxxxx-99xxxxxx-84xxxxxx-7xxxx
-         * order-id=1234567890
-         * SignatureMethod=Ed25519
-         * SignatureVersion=2
-         * Timestamp=2017-05-11T15%3A19%3A30
-         *
-         * Become:
-         * https://api.huobi.pro/v1/order/orders?AccessKeyId=e2xxxxxx-99xxxxxx-84xxxxxx-7xxxx&order-id=1234567890&SignatureMethod=Ed25519&SignatureVersion=2&Timestamp=2017-05-11T15%3A19%3A30&Signature=4F65x5A2bLyMWVQj3Aqp%2BB4w%2BivaA7n5Oi2SuYtCJ9o%3D
-         *
-         * Ed25519 or HmacSHA256
-         *
-         * - GET request: All parameters are included in URL, and do not carry body(content-length>0), in otherwise will return 403 error code.
-         * - POST request: All parameters are formatted as JSON and put int the request body
-         *
-         * Rate limit headers, TODO: It is suggested to read HTTP Header X-HB-RateLimit-Requests-Remain and X-HB-RateLimit-Requests-Expire to get the remaining count of request and the expire time for current rate limit time window, then you can adjust the API access rate dynamically.
-         * The new version rate limit is applied on UID basis, which means, the overall access rate, from all API keys under same UID, to single endpoint, shouldn’t exceed the rate limit applied on that endpoint.
-         */
-⋮----
-// 'API-Key': this.apiKey,
-// 'API-Sign': signResult.sign,
-⋮----
-// if (method === 'GET') {
-//   signHeaders = {
-//     ...signHeaders,
-//     // GET With signature: https://github.com/HuobiRDCenter/huobi_Python/blob/master/huobi/connection/restapi_sync_client.py#L57
-//     'Content-Type': 'application/x-www-form-urlencoded',
-//   };
-//   // console.log('signParams for GET WITH SIGN: ', signResult);
-//   break;
-// }
-⋮----
-// if (method === 'POST') {
-//   signHeaders = {
-//     ...signHeaders,
-//     // GET, No signature: https://github.com/HuobiRDCenter/huobi_Python/blob/master/huobi/connection/restapi_sync_client.py#L44
-//     'Content-Type': 'application/json',
-//   };
-// }
-
-================
 File: src/SpotClient.ts
 ================
 import { BaseRestClient } from './lib/BaseRestClient.js';
@@ -18777,6 +18345,445 @@ private validateOrderId(
     params: Partial<Record<SpotOrderIdProperty, string>>,
     orderIdProperty: SpotOrderIdProperty,
   ): void
+
+================
+File: src/lib/BaseRestClient.ts
+================
+/* eslint-disable @typescript-eslint/no-explicit-any */
+import axios, {
+  AxiosError,
+  AxiosRequestConfig,
+  AxiosResponse,
+  Method,
+} from 'axios';
+⋮----
+import {
+  configureHttpsKeepAlive,
+  DEFAULT_REQUEST_HEADERS,
+} from './https-agent.js';
+import { neverGuard } from './misc-util.js';
+import {
+  APIIDMain,
+  APIIDMainKey,
+  assertCustomFetchFnParamsSupported,
+  GenericAPIResponse,
+  getBaseDomain,
+  getRestBaseUrl,
+  isEmptyObject,
+  REST_CLIENT_TYPE_ENUM,
+  RestClientOptions,
+  RestClientType,
+  sendCustomFetchFn,
+  serializeParams,
+} from './requestUtils.js';
+import {
+  checkWebCryptoAPISupported,
+  getSignKeyType,
+  SignAlgorithm,
+  SignEncodeMethod,
+  signMessage,
+  SignMessageOptions,
+} from './webCryptoAPI.js';
+⋮----
+function redactSignedUrl(url: string | undefined): string | undefined
+⋮----
+interface SignedRequest<
+  T extends object | undefined = object,
+  TReqData = object,
+  TReqQuery = object,
+> {
+  originalParams: T;
+  paramsWithSign?: T & { sign: string };
+  // all request params intended for request body (e.g. POST)
+  requestData?: TReqData;
+  // all params intended for request query string (e.g. GET)
+  requestQuery?: TReqQuery;
+  serializedParams: string;
+  sign: string;
+  queryParamsWithSign: string;
+  timestamp: number;
+  recvWindow: number;
+}
+⋮----
+// all request params intended for request body (e.g. POST)
+⋮----
+// all params intended for request query string (e.g. GET)
+⋮----
+interface UnsignedRequest<T extends object | undefined = object> {
+  originalParams: T;
+  paramsWithSign: T;
+  queryParamsWithSign: undefined;
+}
+⋮----
+type SignMethod = 'htx';
+⋮----
+/**
+ * Some requests require some params to be in the query string and some in the body. Some even support passing params via headers.
+ * This type anticipates these are possible in any combination.
+ *
+ * The request builder will automatically handle where parameters should go.
+ */
+type ParamsInQueryBodyOrHeader = {
+  query?: object;
+  body?: object;
+  headers?: object;
+};
+⋮----
+// request: {
+//   url: response.config.url,
+//   method: response.config.method,
+//   data: response.config.data,
+//   headers: response.config.headers,
+// },
+⋮----
+/**
+ * Impure, mutates params to remove any values that have a key but are undefined.
+ */
+function deleteUndefinedValues(params?: any): void
+⋮----
+export abstract class BaseRestClient
+⋮----
+// A unique incrementing nonce
+⋮----
+/** Defines the client type (affecting how requests & signatures behave) */
+abstract getClientType(): RestClientType;
+⋮----
+/**
+   * Create an instance of the REST client. Pass API credentials in the object in the first parameter.
+   * @param {RestClientOptions} [restClientOptions={}] options to configure REST API connectivity
+   * @param {AxiosRequestConfig} [networkOptions={}] HTTP networking options for axios
+   */
+constructor(
+    restClientOptions: RestClientOptions = {},
+    networkOptions: AxiosRequestConfig = {},
+  )
+⋮----
+/** Throw errors if any request params are empty */
+⋮----
+/** in ms == 5 minutes by default */
+⋮----
+/** inject custom request options based on axios specs - see axios docs for more guidance on AxiosRequestConfig: https://github.com/axios/axios#request-config */
+⋮----
+// Check Web Crypto API support when credentials are provided
+⋮----
+// Throw if one of the 3 values is missing, but at least one of them is set
+⋮----
+/**
+   * Generates a timestamp for signing API requests.
+   *
+   * This method can be overridden or customized using `customTimestampFn`
+   * to implement a custom timestamp synchronization mechanism.
+   * If no custom function is provided, it defaults to the current system time.
+   */
+private getSignTimestampMs(): number
+⋮----
+private getNextRequestNonce(): string
+⋮----
+private hasValidCredentials()
+⋮----
+setAccessToken(newAccessToken: string)
+⋮----
+hasAccessToken(): boolean
+⋮----
+protected get(endpoint: string, params?: object)
+⋮----
+// GET only supports params in the query string
+⋮----
+protected post(endpoint: string, params?: ParamsInQueryBodyOrHeader)
+⋮----
+protected getPrivate(endpoint: string, params?: object)
+⋮----
+// GET only supports params in the query string
+⋮----
+protected postPrivate(endpoint: string, params?: ParamsInQueryBodyOrHeader)
+⋮----
+protected deletePrivate(
+    endpoint: string,
+    params?: ParamsInQueryBodyOrHeader,
+  )
+⋮----
+protected putPrivate(endpoint: string, params?: ParamsInQueryBodyOrHeader)
+⋮----
+// protected patchPrivate(endpoint: string, params?: any) {
+protected patchPrivate(endpoint: string, params?: ParamsInQueryBodyOrHeader)
+⋮----
+/**
+   * @private Make a HTTP request to a specific endpoint. Private endpoint API calls are automatically signed.
+   */
+private async _call(
+    method: Method,
+    endpoint: string,
+    params?: ParamsInQueryBodyOrHeader,
+    isPublicApi?: boolean,
+  ): GenericAPIResponse
+⋮----
+// Sanity check to make sure it's only ever prefixed by one forward slash
+⋮----
+// Build a request and handle signature process
+⋮----
+// Await outside the response handler so caller-thrown fetch errors stay unchanged.
+⋮----
+/**
+           * Throw if response contains error (SPOT), e.g:
+           * {
+           *    status: 'error',
+           *    'err-code': 'api-signature-not-valid',
+           *    'err-msg': 'Signature not valid: API key has no permission [API Key没有权限]',
+           *    data: null
+           * }
+           */
+⋮----
+// const res = {
+//   result: 'error',
+//   error: 'authenticationError',
+//   serverTime: '2025-10-29T15:02:39.341Z',
+// };
+⋮----
+// futures exceptions, e.g.
+// data: {
+//   code: 403,
+//   msg: 'Incorrect signature method [错误的签名方法]',
+//   data: null,
+//   ts: 1775823398810
+// }
+// 6001, The Single-Asset Collateral mode is temporarily unavailable.
+⋮----
+// A successful batch request may contain both accepted and
+// rejected orders. Return the full response so callers can
+// handle data.success and data.errors independently.
+⋮----
+/**
+   * @private generic handler to parse request exceptions
+   */
+parseException(e: any, requestParams: any): unknown
+⋮----
+// Something happened in setting up the request that triggered an error
+⋮----
+// Preserve non-axios values thrown by response parsing or custom adapters.
+⋮----
+// request made but no response received.
+// Throw a fresh AxiosError so axios.isAxiosError() still holds, without
+// the original config, request or cause (signed headers, keys, URLs).
+⋮----
+// The request was made and the server responded with a status code
+// that falls out of the range of 2xx
+⋮----
+// console.error('err: ', response?.data);
+⋮----
+// Prevent credentials from leaking into error messages
+⋮----
+private getDiagnosticRequestOptions()
+⋮----
+// Exclude credentials, URLs, headers, custom signers, and unknown options.
+⋮----
+private async signMessage(
+    paramsStr: string,
+    secret: string,
+    method: SignEncodeMethod,
+    algorithm: SignAlgorithm,
+    options?: SignMessageOptions,
+  ): Promise<string>
+⋮----
+/**
+   * @private sign request and set recv window
+   */
+private async signRequest<
+    T extends ParamsInQueryBodyOrHeader | undefined = object,
+  >(
+    domain: string,
+    data: T,
+    endpoint: string,
+    method: Method,
+    signMethod: SignMethod,
+  ): Promise<SignedRequest<T>>
+⋮----
+// Don't prefix with ? as part of sign. Prefix after sign
+⋮----
+// Array values are repeated into key value pairs
+// E.g. orderIds:[1,2] becomes orderIds=1&orderIds=2
+⋮----
+// const isFuturesRequest =
+//   clientType === REST_CLIENT_TYPE_ENUM.futures ||
+//   clientType === REST_CLIENT_TYPE_ENUM.futuresAWS ||
+//   clientType === REST_CLIENT_TYPE_ENUM.futuresAlt1;
+⋮----
+// const isSpotRequest =
+//   clientType === REST_CLIENT_TYPE_ENUM.spot ||
+//   clientType === REST_CLIENT_TYPE_ENUM.spotAWS;
+⋮----
+// The 'timestamp' should be formated as 'YYYY-MM-DDThh:mm:ss' // and URL encoded.
+⋮----
+.split('.')[0]; // Remove milliseconds from ISO string
+⋮----
+// HTX spot signs auth params plus GET query params. POST body stays unsigned.
+⋮----
+// // Only sign when no access token is provided
+// if (!this.hasAccessToken()) {
+//   try {
+//     const signMessageInput =
+//       endpoint + (await hashMessage(signInput, 'binary', 'SHA-256'));
+⋮----
+//     // node:crypto equivalent
+//     // const sign = createHmac(
+//     //   'sha512',
+//     //   Buffer.from(this.apiSecret!, 'base64'),
+//     // )
+//     //   .update(signMessage, 'binary')
+//     //   .digest('base64');
+⋮----
+//     const sign = await this.signMessage(
+//       signMessageInput,
+//       this.apiSecret!,
+//       'base64',
+//       'SHA-512',
+//       {
+//         isSecretB64Encoded: true,
+//         isInputBinaryString: true,
+//       },
+//     );
+⋮----
+//     res.sign = sign;
+//   } catch (error) {
+//     // Check if this is a base64 decoding error (invalid API credentials)
+//     if (
+//       error instanceof Error &&
+//       (error.name === 'InvalidCharacterError' ||
+//         error.message?.includes('Invalid character'))
+//     ) {
+//       const credentialError = new Error(
+//         'Failed to sign request: Invalid API credentials detected.\n\n' +
+//           '⚠️  PLEASE CHECK YOUR API KEY AND SECRET:\n' +
+//           '   - Ensure your API Secret is a valid base64-encoded string\n' +
+//           '   - HTX provides API secrets in base64 format\n\n' +
+//           `Original error: ${error.message}\n` +
+//           `Stack trace: ${error.stack}`,
+//       );
+//       credentialError.name = 'InvalidCredentialsError';
+//       throw credentialError;
+//     }
+//     // Re-throw other errors as-is
+//     throw error;
+//   }
+// }
+⋮----
+private async prepareSignParams<TParams extends object | undefined>(
+    domain: string,
+    method: Method,
+    endpoint: string,
+    signMethod: SignMethod,
+    params?: TParams,
+    isPublicApi?: true,
+  ): Promise<UnsignedRequest<TParams>>;
+⋮----
+private async prepareSignParams<TParams extends object | undefined>(
+    domain: string,
+    method: Method,
+    endpoint: string,
+    signMethod: SignMethod,
+    params?: TParams,
+    isPublicApi?: false | undefined,
+  ): Promise<SignedRequest<TParams>>;
+⋮----
+private async prepareSignParams<TParams extends object | undefined>(
+    domain: string,
+    method: Method,
+    endpoint: string,
+    signMethod: SignMethod,
+    params?: TParams,
+    isPublicApi?: boolean,
+  )
+⋮----
+/** Returns an axios request object. Handles signing process automatically if this is a private API call */
+private async buildRequest(
+    method: Method,
+    endpoint: string,
+    domain: string,
+    url: string,
+    params?: ParamsInQueryBodyOrHeader,
+    isPublicApi?: boolean,
+  ): Promise<AxiosRequestConfig>
+⋮----
+// console.log('signResult->pre', {
+//   url,
+//   method,
+//   endpoint,
+//   params,
+//   isPublicApi,
+// });
+⋮----
+// console.log('signResult', signResult);
+⋮----
+// spot: https://www.htx.com/en-us/opend/newApiPages/?id=419
+/**
+         * All params go in query string. E.g. these params:
+         * AccessKeyId=e2xxxxxx-99xxxxxx-84xxxxxx-7xxxx
+         * order-id=1234567890
+         * SignatureMethod=Ed25519
+         * SignatureVersion=2
+         * Timestamp=2017-05-11T15%3A19%3A30
+         *
+         * Become:
+         * https://api.huobi.pro/v1/order/orders?AccessKeyId=e2xxxxxx-99xxxxxx-84xxxxxx-7xxxx&order-id=1234567890&SignatureMethod=Ed25519&SignatureVersion=2&Timestamp=2017-05-11T15%3A19%3A30&Signature=4F65x5A2bLyMWVQj3Aqp%2BB4w%2BivaA7n5Oi2SuYtCJ9o%3D
+         *
+         * Ed25519 or HmacSHA256
+         *
+         * - GET request: All parameters are included in URL, and do not carry body(content-length>0), in otherwise will return 403 error code.
+         * - POST request: All parameters are formatted as JSON and put int the request body
+         *
+         * Rate limit headers, TODO: It is suggested to read HTTP Header X-HB-RateLimit-Requests-Remain and X-HB-RateLimit-Requests-Expire to get the remaining count of request and the expire time for current rate limit time window, then you can adjust the API access rate dynamically.
+         * The new version rate limit is applied on UID basis, which means, the overall access rate, from all API keys under same UID, to single endpoint, shouldn’t exceed the rate limit applied on that endpoint.
+         */
+⋮----
+// 'API-Key': this.apiKey,
+// 'API-Sign': signResult.sign,
+⋮----
+// GET With signature: https://github.com/HuobiRDCenter/huobi_Python/blob/master/huobi/connection/restapi_sync_client.py#L57
+⋮----
+// console.log('signParams for GET WITH SIGN: ', signResult);
+⋮----
+// GET, No signature: https://github.com/HuobiRDCenter/huobi_Python/blob/master/huobi/connection/restapi_sync_client.py#L44
+⋮----
+// spot: https://www.htx.com/en-us/opend/newApiPages/?id=419
+/**
+         * All params go in query string. E.g. these params:
+         * AccessKeyId=e2xxxxxx-99xxxxxx-84xxxxxx-7xxxx
+         * order-id=1234567890
+         * SignatureMethod=Ed25519
+         * SignatureVersion=2
+         * Timestamp=2017-05-11T15%3A19%3A30
+         *
+         * Become:
+         * https://api.huobi.pro/v1/order/orders?AccessKeyId=e2xxxxxx-99xxxxxx-84xxxxxx-7xxxx&order-id=1234567890&SignatureMethod=Ed25519&SignatureVersion=2&Timestamp=2017-05-11T15%3A19%3A30&Signature=4F65x5A2bLyMWVQj3Aqp%2BB4w%2BivaA7n5Oi2SuYtCJ9o%3D
+         *
+         * Ed25519 or HmacSHA256
+         *
+         * - GET request: All parameters are included in URL, and do not carry body(content-length>0), in otherwise will return 403 error code.
+         * - POST request: All parameters are formatted as JSON and put int the request body
+         *
+         * Rate limit headers, TODO: It is suggested to read HTTP Header X-HB-RateLimit-Requests-Remain and X-HB-RateLimit-Requests-Expire to get the remaining count of request and the expire time for current rate limit time window, then you can adjust the API access rate dynamically.
+         * The new version rate limit is applied on UID basis, which means, the overall access rate, from all API keys under same UID, to single endpoint, shouldn’t exceed the rate limit applied on that endpoint.
+         */
+⋮----
+// 'API-Key': this.apiKey,
+// 'API-Sign': signResult.sign,
+⋮----
+// if (method === 'GET') {
+//   signHeaders = {
+//     ...signHeaders,
+//     // GET With signature: https://github.com/HuobiRDCenter/huobi_Python/blob/master/huobi/connection/restapi_sync_client.py#L57
+//     'Content-Type': 'application/x-www-form-urlencoded',
+//   };
+//   // console.log('signParams for GET WITH SIGN: ', signResult);
+//   break;
+// }
+⋮----
+// if (method === 'POST') {
+//   signHeaders = {
+//     ...signHeaders,
+//     // GET, No signature: https://github.com/HuobiRDCenter/huobi_Python/blob/master/huobi/connection/restapi_sync_client.py#L44
+//     'Content-Type': 'application/json',
+//   };
+// }
 
 ================
 File: src/FuturesClient.ts
