@@ -1,5 +1,10 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import axios, { AxiosRequestConfig, AxiosResponse, Method } from 'axios';
+import axios, {
+  AxiosError,
+  AxiosRequestConfig,
+  AxiosResponse,
+  Method,
+} from 'axios';
 
 import {
   configureHttpsKeepAlive,
@@ -494,11 +499,12 @@ export abstract class BaseRestClient {
         throw e;
       }
 
-      // request made but no response received
-      throw Object.assign(new Error(redactSignedUrl(e.message)), {
-        code: e.code,
-        name: e.name,
-        stack: redactSignedUrl(e.stack),
+      // request made but no response received.
+      // Throw a fresh AxiosError so axios.isAxiosError() still holds, without
+      // the original config, request or cause (signed headers, keys, URLs).
+      const redactedError = new AxiosError(redactSignedUrl(e.message), e.code);
+      redactedError.stack = redactSignedUrl(e.stack);
+      throw Object.assign(redactedError, {
         requestOptions: this.getDiagnosticRequestOptions(),
       });
     }
