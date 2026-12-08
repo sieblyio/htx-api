@@ -15,6 +15,7 @@ import {
   APIIDMain,
   APIIDMainKey,
   assertCustomFetchFnParamsSupported,
+  CustomFetchFnResult,
   GenericAPIResponse,
   getBaseDomain,
   getRestBaseUrl,
@@ -182,18 +183,21 @@ export abstract class BaseRestClient {
       ...restClientOptions,
     };
 
+    const hasCustomFetchFn = typeof this.options.customFetchFn === 'function';
     this.globalRequestOptions = {
       /** in ms == 5 minutes by default */
       timeout: 1000 * 60 * 5,
       /** inject custom request options based on axios specs - see axios docs for more guidance on AxiosRequestConfig: https://github.com/axios/axios#request-config */
-      ...networkOptions,
+      ...(hasCustomFetchFn
+        ? { timeout: networkOptions.timeout ?? 1000 * 60 * 5 }
+        : networkOptions),
       headers: {
         ...DEFAULT_REQUEST_HEADERS,
-        ...networkOptions.headers,
+        ...(hasCustomFetchFn ? undefined : networkOptions.headers),
       },
     };
 
-    if (this.options.keepAlive) {
+    if (this.options.keepAlive && !hasCustomFetchFn) {
       configureHttpsKeepAlive(
         this.globalRequestOptions,
         this.options.keepAliveMsecs,
@@ -345,43 +349,57 @@ export abstract class BaseRestClient {
       );
     }
 
-    // Await outside the response handler so caller-thrown fetch errors stay unchanged.
-    let request: Promise<
-      Pick<AxiosResponse, 'data' | 'status' | 'statusText' | 'headers'>
-    >;
+    const getRequestParams = () => ({
+      method,
+      endpoint,
+      path,
+      requestUrl,
+      params,
+      options: {
+        ...options,
+        url: redactSignedUrl(options.url),
+        headers: {
+          ...options.headers,
+          APIKey: OMITTED_FROM_ERROR,
+        },
+      },
+    });
+
+    let request: Promise<CustomFetchFnResult | AxiosResponse>;
     if (typeof this.options.customFetchFn === 'function') {
       const fetchFn = this.options.customFetchFn;
-      const headers = new axios.AxiosHeaders();
-      for (const [key, value] of Object.entries(options.headers || {})) {
-        if (value !== undefined && value !== null && value !== false) {
-          headers.set(key, String(value));
-        }
-      }
+      const headers: AxiosRequestConfig['headers'] = { ...options.headers };
       if (
-        options.data !== null &&
-        typeof options.data === 'object' &&
-        !headers.getContentType()
+        options.data !== undefined &&
+        !Object.entries(headers).some(
+          ([key, value]) =>
+            key.toLowerCase() === 'content-type' && value != null,
+        )
       ) {
-        headers.setContentType('application/json');
+        headers['content-type'] = 'application/json';
       }
+
+      // Await fetch outside the parsing catch so caller-supplied errors retain identity.
       const response = await sendCustomFetchFn(fetchFn, {
-        url: axios.getUri(options),
+        url: axios.getUri({ url: options.url, params: options.params }),
         method: options.method,
         headers,
         data: options.data,
         timeout: options.timeout,
       });
-      request =
-        response.status >= 200 && response.status < 300
-          ? Promise.resolve(response)
-          : Promise.reject({
-              response,
-              message: `Request failed with status code ${response.status}`,
-            });
+      if (response.status < 200 || response.status >= 300) {
+        this.parseException(
+          {
+            response,
+            message: `Request failed with status code ${response.status}`,
+          },
+          getRequestParams(),
+        );
+      }
+      request = Promise.resolve(response);
     } else {
       request = axios(options);
     }
-
     return request
       .then((response) => {
         const throwable = {
@@ -461,23 +479,7 @@ export abstract class BaseRestClient {
 
         throw throwable;
       })
-      .catch((e) =>
-        this.parseException(e, {
-          method,
-          endpoint,
-          path,
-          requestUrl,
-          params,
-          options: {
-            ...options,
-            url: redactSignedUrl(options.url),
-            headers: {
-              ...options.headers,
-              APIKey: OMITTED_FROM_ERROR,
-            },
-          },
-        }),
-      );
+      .catch((e) => this.parseException(e, getRequestParams()));
   }
 
   /**
@@ -488,9 +490,9 @@ export abstract class BaseRestClient {
       throw e;
     }
 
-    // Something happened in setting up the request that triggered an error
+    // Something happened in setting up the request that triggered an Error
     if (!e.response) {
-      if (!e.request) {
+      if (!e.request && e.message) {
         throw e.message;
       }
 
