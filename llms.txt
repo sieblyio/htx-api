@@ -290,6 +290,91 @@ async function start()
    */
 
 ================
+File: examples/Spot/Private/account.ts
+================
+/* eslint-disable @typescript-eslint/no-unused-vars */
+import { SpotClient } from '../../../src/index.js';
+⋮----
+// This example shows how to call HTX Spot API endpoints for ACCOUNT INFORMATION.
+⋮----
+/**
+ * import { SpotClient } from '@siebly/htx-api';
+ */
+⋮----
+/**
+ * HTX API uses API Key and API Secret.
+ *
+ * Example:
+ * {
+ *   apiKey: 'your-api-key',
+ *   apiSecret: 'your-api-secret',
+ * }
+ *
+ * API Key Permissions Required:
+ * - Read access for account and balance queries
+ */
+⋮----
+async function getAccounts()
+⋮----
+// Use the spot account id for trading and balance queries
+⋮----
+async function getAccountBalance()
+⋮----
+async function getAccountValuation()
+⋮----
+async function getAssetValuation()
+⋮----
+async function getAccountLedger()
+⋮----
+async function getFeeRate()
+⋮----
+// Uncomment the function you want to test:
+⋮----
+// getAccountBalance();
+// getAccountValuation();
+// getAssetValuation();
+// getAccountLedger();
+// getFeeRate();
+
+================
+File: examples/Spot/Private/depositWithdraw.ts
+================
+/* eslint-disable @typescript-eslint/no-unused-vars */
+import { SpotClient } from '../../../src/index.js';
+⋮----
+// This example shows how to call HTX Spot API endpoints for DEPOSIT AND WITHDRAWAL.
+⋮----
+/**
+ * import { SpotClient } from '@siebly/htx-api';
+ */
+⋮----
+async function getDepositAddress()
+⋮----
+async function getWithdrawQuota()
+⋮----
+async function getWithdrawAddress()
+⋮----
+async function submitWithdraw()
+⋮----
+async function getDepositWithdrawHistory()
+⋮----
+async function cancelWithdraw()
+⋮----
+async function transferSpotToFutures()
+⋮----
+async function transferToSubUser()
+⋮----
+// Uncomment the function you want to test:
+⋮----
+// getWithdrawQuota();
+// getWithdrawAddress();
+// submitWithdraw();
+// getDepositWithdrawHistory();
+// cancelWithdraw();
+// transferSpotToFutures();
+// transferToSubUser();
+
+================
 File: examples/Spot/Public/marketData.ts
 ================
 import { SpotClient } from '../../../src/index.js';
@@ -673,91 +758,6 @@ import {
 // console.log('trace', ...params);
 ⋮----
 async function start()
-
-================
-File: examples/Spot/Private/account.ts
-================
-/* eslint-disable @typescript-eslint/no-unused-vars */
-import { SpotClient } from '../../../src/index.js';
-⋮----
-// This example shows how to call HTX Spot API endpoints for ACCOUNT INFORMATION.
-⋮----
-/**
- * import { SpotClient } from '@siebly/htx-api';
- */
-⋮----
-/**
- * HTX API uses API Key and API Secret.
- *
- * Example:
- * {
- *   apiKey: 'your-api-key',
- *   apiSecret: 'your-api-secret',
- * }
- *
- * API Key Permissions Required:
- * - Read access for account and balance queries
- */
-⋮----
-async function getAccounts()
-⋮----
-// Use the spot account id for trading and balance queries
-⋮----
-async function getAccountBalance()
-⋮----
-async function getAccountValuation()
-⋮----
-async function getAssetValuation()
-⋮----
-async function getAccountLedger()
-⋮----
-async function getFeeRate()
-⋮----
-// Uncomment the function you want to test:
-⋮----
-// getAccountBalance();
-// getAccountValuation();
-// getAssetValuation();
-// getAccountLedger();
-// getFeeRate();
-
-================
-File: examples/Spot/Private/depositWithdraw.ts
-================
-/* eslint-disable @typescript-eslint/no-unused-vars */
-import { SpotClient } from '../../../src/index.js';
-⋮----
-// This example shows how to call HTX Spot API endpoints for DEPOSIT AND WITHDRAWAL.
-⋮----
-/**
- * import { SpotClient } from '@siebly/htx-api';
- */
-⋮----
-async function getDepositAddress()
-⋮----
-async function getWithdrawQuota()
-⋮----
-async function getWithdrawAddress()
-⋮----
-async function submitWithdraw()
-⋮----
-async function getDepositWithdrawHistory()
-⋮----
-async function cancelWithdraw()
-⋮----
-async function transferSpotToFutures()
-⋮----
-async function transferToSubUser()
-⋮----
-// Uncomment the function you want to test:
-⋮----
-// getWithdrawQuota();
-// getWithdrawAddress();
-// submitWithdraw();
-// getDepositWithdrawHistory();
-// cancelWithdraw();
-// transferSpotToFutures();
-// transferToSubUser();
 
 ================
 File: examples/Spot/Private/orderManagement.ts
@@ -9883,48 +9883,6 @@ function isNodeBuffer(data: unknown): data is Uint8Array
 Buffer?:
 
 ================
-File: src/index.ts
-================
-
-
-================
-File: .gitignore
-================
-!.gitkeep
-.DS_Store
-*.log
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-lerna-debug.log*
-report.[0-9]*.[0-9]*.[0-9]*.[0-9]*.json
-pids
-*.pid
-*.seed
-*.pid.lock
-node_modules/
-.npm
-.eslintcache
-.node_repl_history
-*.tgz
-.yarn-integrity
-.env
-.env.test
-.cache
-dist
-bundleReport.html
-.history/
-examples/ignoreme
-localtest.sh
-repomix.sh
-doc
-.cursor/
-futuresOrder2.ts
-.vscode/
-WSWIP.md
-.tmp-packed*
-
-================
 File: src/types/request/spot.types.ts
 ================
 /**
@@ -11292,6 +11250,48 @@ export interface SpotUniversalTransferRecordsReq {
   limit?: number;
   direct?: 'prev' | 'next';
 }
+
+================
+File: src/index.ts
+================
+
+
+================
+File: .gitignore
+================
+!.gitkeep
+.DS_Store
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+lerna-debug.log*
+report.[0-9]*.[0-9]*.[0-9]*.[0-9]*.json
+pids
+*.pid
+*.seed
+*.pid.lock
+node_modules/
+.npm
+.eslintcache
+.node_repl_history
+*.tgz
+.yarn-integrity
+.env
+.env.test
+.cache
+dist
+bundleReport.html
+.history/
+examples/ignoreme
+localtest.sh
+repomix.sh
+doc
+.cursor/
+futuresOrder2.ts
+.vscode/
+WSWIP.md
+.tmp-packed*
 
 ================
 File: src/types/response/spot.types.ts
@@ -12683,308 +12683,6 @@ export interface SpotUniversalTransferRecord {
   to_asset_type?: string;
   transfer_time?: number;
 }
-
-================
-File: src/lib/requestUtils.ts
-================
-/* eslint-disable @typescript-eslint/no-explicit-any */
-⋮----
-import {
-  OrderIdProperty,
-  SpotOrderIdProperty,
-} from '../types/response/shared.types.js';
-import {
-  HTXWSAPIRequest,
-  WSAPIDerivativesOperation,
-  WSAPISpotOperation,
-} from '../types/websockets/ws-api.js';
-import {
-  isDerivativesWSAPIRequest,
-  isSpotWSAPIRequest,
-} from './websocket/type-guards.js';
-import { WS_KEY_MAP, WsKey } from './websocket/websocket-util.js';
-⋮----
-/**
- * Used to switch how authentication/requests work under the hood
- */
-⋮----
-/** Spot */
-⋮----
-/** Spot AWS */
-⋮----
-/**
-   * Futures Cloudflare CDN (default for futures clients)
-   */
-⋮----
-/**
-   * Futures
-   *
-   * If you can't connect "https://api.hbdm.com", please use "https://api.btcgateway.pro" for debug purpose. If your server is deployed in AWS, we recommend using "https://api.hbdm.vn".
-   */
-⋮----
-/**
-   * Futures AWS CDN
-   */
-⋮----
-export type RestClientType =
-  (typeof REST_CLIENT_TYPE_ENUM)[keyof typeof REST_CLIENT_TYPE_ENUM];
-⋮----
-[REST_CLIENT_TYPE_ENUM.futures]: 'https://api.hbdm.com', // Cloudflare's CDN
-// If you can't connect "https://api.hbdm.com", please use "https://api.btcgateway.pro" for debug purpose. If your server is deployed in AWS, HTX recommend using "https://api.hbdm.vn".
-⋮----
-[REST_CLIENT_TYPE_ENUM.futuresAWS]: 'https://api.hbdm.vn', // AWS's CDN
-⋮----
-export interface CustomFetchRequestInit {
-  method: string;
-  headers: Record<string, string>;
-  body?: string;
-  signal?: AbortSignal;
-}
-⋮----
-export interface CustomFetchResponse {
-  status: number;
-  statusText: string;
-  headers: { forEach(callback: (value: string, key: string) => void): void };
-  text(): Promise<string>;
-}
-⋮----
-headers:
-text(): Promise<string>;
-⋮----
-export type CustomFetch = (
-  url: string,
-  init: CustomFetchRequestInit,
-) => Promise<CustomFetchResponse>;
-⋮----
-// --- BEGIN shared customFetchFn transport ---
-/**
- * Shared custom fetch transport skeleton. Keep this block identical across Siebly SDKs so a fix can be copied everywhere.
- *
- * Requires `CustomFetchRequestInit` and `CustomFetchResponse` in scope.
- * URL building, content-type defaults and non-2xx handling stay in each SDK.
- */
-⋮----
-/**
- * Reject binary, multipart and stream values, including nested values.
- * Call it on the original params before signing, and again on the final body.
- */
-export function assertCustomFetchFnParamsSupported(
-  value: unknown,
-  seen = new WeakSet<object>(),
-): void
-⋮----
-export interface CustomFetchFnRequest {
-  /** Final request URL, including any query string. */
-  url: string;
-  method?: string;
-  headers?: object | null;
-  data?: unknown;
-  timeout?: number;
-}
-⋮----
-/** Final request URL, including any query string. */
-⋮----
-export interface CustomFetchFnResult {
-  data: any;
-  status: number;
-  statusText: string;
-  headers: Record<string, string>;
-}
-⋮----
-/**
- * Send one request through a fetch-compatible function and return an axios-like response.
- * Errors thrown by fetchFn are not caught. Non-2xx responses are returned, not thrown.
- */
-export async function sendCustomFetchFn(
-  fetchFn: (
-    url: string,
-    init: CustomFetchRequestInit,
-  ) => Promise<CustomFetchResponse>,
-  request: CustomFetchFnRequest,
-): Promise<CustomFetchFnResult>
-⋮----
-// Keep non-JSON bodies as text, as axios does.
-⋮----
-// --- END shared customFetchFn transport ---
-⋮----
-export interface RestClientOptions {
-  /** Your API key */
-  apiKey?: string;
-
-  /** Your API secret */
-  apiSecret?: string;
-
-  /**
-   * Use access token instead of sign, if this is provided.
-   * For guidance refer to: https://github.com/tiagosiebler/kucoin-api/issues/2
-   */
-  apiAccessToken?: string;
-
-  /** Default: false. If true, we'll throw errors if any params are undefined */
-  strictParamValidation?: boolean;
-
-  /**
-   * Optionally override API protocol + domain
-   * e.g baseUrl: 'https://api.huobi.pro'
-   **/
-  baseUrl?: string;
-
-  /**
-   * Advanced: force a specific base URL.
-   * - For AWS deployments, use REST_CLIENT_TYPE_ENUM.spotAWS for spot or REST_CLIENT_TYPE_ENUM.futuresAWS for futures.
-   * - If you can't connect to the default futures endpoint (Cloudflare's CDN), you can use REST_CLIENT_TYPE_ENUM.futuresAlt1 to connect to the alternative endpoint (btcgateway.pro). https://www.htx.com/en-us/opend/newApiPages/?id=707
-   */
-  baseUrlKey?: RestClientType;
-
-  /** Default: true. whether to try and post-process request exceptions (and throw them). */
-  parseExceptions?: boolean;
-
-  customTimestampFn?: () => number;
-
-  /**
-   * Enable keep alive for REST API requests (via axios).
-   */
-  keepAlive?: boolean;
-
-  /**
-   * When using HTTP KeepAlive, how often to send TCP KeepAlive packets over sockets being kept alive. Default = 1000.
-   * Only relevant if keepAlive is set to true.
-   * Default: 1000 (defaults comes from https agent)
-   */
-  keepAliveMsecs?: number;
-
-  /**
-   * Allows you to provide a custom "signMessage" function, e.g. to use node's much faster createHmac method
-   *
-   * Look in the examples folder for a demonstration on using node's createHmac instead.
-   */
-  customSignMessageFn?: (message: string, secret: string) => Promise<string>;
-
-  /**
-   * Set `customFetchFn` to send REST requests with a fetch-compatible function instead of axios.
-   * Pass `fetch` (the runtime's native fetch) or your own wrapper (e.g. env.fetch on Cloudflare Workers,
-   * a fetcher that adds an AbortSignal or `cache: 'no-store'`). Default: unset (axios).
-   * Axios-only settings (the axios requestOptions/second constructor arg, adapters, agents, interceptors) are not applied in this mode,
-   * except `timeout`, which becomes an AbortSignal when the runtime supports AbortSignal.timeout().
-   */
-  customFetchFn?: (
-    url: string,
-    init: CustomFetchRequestInit,
-  ) => Promise<CustomFetchResponse>;
-}
-⋮----
-/** Your API key */
-⋮----
-/** Your API secret */
-⋮----
-/**
-   * Use access token instead of sign, if this is provided.
-   * For guidance refer to: https://github.com/tiagosiebler/kucoin-api/issues/2
-   */
-⋮----
-/** Default: false. If true, we'll throw errors if any params are undefined */
-⋮----
-/**
-   * Optionally override API protocol + domain
-   * e.g baseUrl: 'https://api.huobi.pro'
-   **/
-⋮----
-/**
-   * Advanced: force a specific base URL.
-   * - For AWS deployments, use REST_CLIENT_TYPE_ENUM.spotAWS for spot or REST_CLIENT_TYPE_ENUM.futuresAWS for futures.
-   * - If you can't connect to the default futures endpoint (Cloudflare's CDN), you can use REST_CLIENT_TYPE_ENUM.futuresAlt1 to connect to the alternative endpoint (btcgateway.pro). https://www.htx.com/en-us/opend/newApiPages/?id=707
-   */
-⋮----
-/** Default: true. whether to try and post-process request exceptions (and throw them). */
-⋮----
-/**
-   * Enable keep alive for REST API requests (via axios).
-   */
-⋮----
-/**
-   * When using HTTP KeepAlive, how often to send TCP KeepAlive packets over sockets being kept alive. Default = 1000.
-   * Only relevant if keepAlive is set to true.
-   * Default: 1000 (defaults comes from https agent)
-   */
-⋮----
-/**
-   * Allows you to provide a custom "signMessage" function, e.g. to use node's much faster createHmac method
-   *
-   * Look in the examples folder for a demonstration on using node's createHmac instead.
-   */
-⋮----
-/**
-   * Set `customFetchFn` to send REST requests with a fetch-compatible function instead of axios.
-   * Pass `fetch` (the runtime's native fetch) or your own wrapper (e.g. env.fetch on Cloudflare Workers,
-   * a fetcher that adds an AbortSignal or `cache: 'no-store'`). Default: unset (axios).
-   * Axios-only settings (the axios requestOptions/second constructor arg, adapters, agents, interceptors) are not applied in this mode,
-   * except `timeout`, which becomes an AbortSignal when the runtime supports AbortSignal.timeout().
-   */
-⋮----
-export type GenericAPIResponse<T = any> = Promise<T>;
-⋮----
-export function serializeParams<
-  T extends Record<string, any> | undefined = object,
->(
-  params: T,
-  strict_validation: boolean | undefined,
-  encodeValues: boolean,
-  prefixWith: string,
-  repeatArrayValuesAsKVPairs: boolean,
-): string
-⋮----
-// Only prefix if there's a value
-⋮----
-export function logInvalidOrderId(
-  orderIdProperty: SpotOrderIdProperty,
-  expectedOrderIdPrefix: string,
-  params: object,
-)
-⋮----
-function getWSAPICustomOrderIdProperties(
-  operation: WSAPISpotOperation | string,
-  wsKey: WsKey,
-): OrderIdProperty[]
-⋮----
-function isOrderParamRecord(value: unknown): value is Record<string, unknown>
-⋮----
-function getOrderParamRecords(params: unknown): Record<string, unknown>[]
-⋮----
-export function requiresWSAPINewCustomOID(
-  request: HTXWSAPIRequest,
-  wsKey: WsKey,
-): boolean
-⋮----
-export function validateWSAPICustomOrderID(
-  request: HTXWSAPIRequest,
-  wsKey: WsKey,
-): void
-⋮----
-function isDerivativesWSAPIOrderPlacementOperation(
-  operation: WSAPIDerivativesOperation | string,
-): boolean
-⋮----
-export function validateWSAPIDerivativesChannelKey(
-  request: HTXWSAPIRequest,
-  wsKey: WsKey,
-): void
-⋮----
-export function isEmptyObject(obj: any, acceptStringIfNotEmpty: boolean)
-⋮----
-export function getRestBaseUrl(
-  restClientOptions: RestClientOptions,
-  restClientType: RestClientType,
-): string
-⋮----
-/**
- * Iterates to extract pure domain from URL.
- * https://example.com/v1/endpoint -> example.com
- */
-export function getBaseDomain(url: string): string
-⋮----
-export function generateNewOrderID(): string
-⋮----
-export function getOrderIdPrefix(): string
 
 ================
 File: src/types/response/futures.types.ts
@@ -18347,6 +18045,306 @@ private validateOrderId(
   ): void
 
 ================
+File: src/lib/requestUtils.ts
+================
+/* eslint-disable @typescript-eslint/no-explicit-any */
+⋮----
+import {
+  OrderIdProperty,
+  SpotOrderIdProperty,
+} from '../types/response/shared.types.js';
+import {
+  HTXWSAPIRequest,
+  WSAPIDerivativesOperation,
+  WSAPISpotOperation,
+} from '../types/websockets/ws-api.js';
+import {
+  isDerivativesWSAPIRequest,
+  isSpotWSAPIRequest,
+} from './websocket/type-guards.js';
+import { WS_KEY_MAP, WsKey } from './websocket/websocket-util.js';
+⋮----
+/**
+ * Used to switch how authentication/requests work under the hood
+ */
+⋮----
+/** Spot */
+⋮----
+/** Spot AWS */
+⋮----
+/**
+   * Futures Cloudflare CDN (default for futures clients)
+   */
+⋮----
+/**
+   * Futures
+   *
+   * If you can't connect "https://api.hbdm.com", please use "https://api.btcgateway.pro" for debug purpose. If your server is deployed in AWS, we recommend using "https://api.hbdm.vn".
+   */
+⋮----
+/**
+   * Futures AWS CDN
+   */
+⋮----
+export type RestClientType =
+  (typeof REST_CLIENT_TYPE_ENUM)[keyof typeof REST_CLIENT_TYPE_ENUM];
+⋮----
+[REST_CLIENT_TYPE_ENUM.futures]: 'https://api.hbdm.com', // Cloudflare's CDN
+// If you can't connect "https://api.hbdm.com", please use "https://api.btcgateway.pro" for debug purpose. If your server is deployed in AWS, HTX recommend using "https://api.hbdm.vn".
+⋮----
+[REST_CLIENT_TYPE_ENUM.futuresAWS]: 'https://api.hbdm.vn', // AWS's CDN
+⋮----
+export interface CustomFetchRequestInit {
+  method: string;
+  headers: Record<string, string>;
+  body?: string;
+  signal?: AbortSignal;
+}
+⋮----
+export interface CustomFetchResponse {
+  status: number;
+  statusText: string;
+  headers: { forEach(callback: (value: string, key: string) => void): void };
+  text(): Promise<string>;
+}
+⋮----
+headers:
+text(): Promise<string>;
+⋮----
+export type CustomFetch = (
+  url: string,
+  init: CustomFetchRequestInit,
+) => Promise<CustomFetchResponse>;
+⋮----
+// --- BEGIN shared customFetchFn transport ---
+/**
+ * Shared custom fetch transport skeleton. Keep this block identical across Siebly SDKs so a fix can be copied everywhere.
+ *
+ * Requires `CustomFetchRequestInit` and `CustomFetchResponse` in scope.
+ * URL building, content-type defaults and non-2xx handling stay in each SDK.
+ */
+⋮----
+/**
+ * Reject binary, multipart and stream values, including nested values.
+ * Call it on the original params before signing, and again on the final body.
+ */
+export function assertCustomFetchFnParamsSupported(
+  value: unknown,
+  seen = new WeakSet<object>(),
+): void
+⋮----
+export interface CustomFetchFnRequest {
+  /** Final request URL, including any query string. */
+  url: string;
+  method?: string;
+  headers?: object | null;
+  data?: unknown;
+  timeout?: number;
+}
+⋮----
+/** Final request URL, including any query string. */
+⋮----
+export interface CustomFetchFnResult {
+  data: any;
+  status: number;
+  statusText: string;
+  headers: Record<string, string>;
+}
+⋮----
+/**
+ * Send one request through a fetch-compatible function and return an axios-like response.
+ * Errors thrown by fetchFn are not caught. Non-2xx responses are returned, not thrown.
+ */
+export async function sendCustomFetchFn(
+  fetchFn: (
+    url: string,
+    init: CustomFetchRequestInit,
+  ) => Promise<CustomFetchResponse>,
+  request: CustomFetchFnRequest,
+): Promise<CustomFetchFnResult>
+⋮----
+// Keep non-JSON bodies as text, as axios does.
+⋮----
+// --- END shared customFetchFn transport ---
+⋮----
+export interface RestClientOptions {
+  /** Your API key */
+  apiKey?: string;
+
+  /** Your API secret */
+  apiSecret?: string;
+
+  /**
+   * Use access token instead of sign, if this is provided.
+   * For guidance refer to: https://github.com/tiagosiebler/kucoin-api/issues/2
+   */
+  apiAccessToken?: string;
+
+  /** Default: false. If true, we'll throw errors if any params are undefined */
+  strictParamValidation?: boolean;
+
+  /**
+   * Optionally override API protocol + domain
+   * e.g baseUrl: 'https://api.huobi.pro'
+   **/
+  baseUrl?: string;
+
+  /**
+   * Advanced: force a specific base URL.
+   * - For AWS deployments, use REST_CLIENT_TYPE_ENUM.spotAWS for spot or REST_CLIENT_TYPE_ENUM.futuresAWS for futures.
+   * - If you can't connect to the default futures endpoint (Cloudflare's CDN), you can use REST_CLIENT_TYPE_ENUM.futuresAlt1 to connect to the alternative endpoint (btcgateway.pro). https://www.htx.com/en-us/opend/newApiPages/?id=707
+   */
+  baseUrlKey?: RestClientType;
+
+  /** Default: true. whether to try and post-process request exceptions (and throw them). */
+  parseExceptions?: boolean;
+
+  customTimestampFn?: () => number;
+
+  /**
+   * Enable keep alive for REST API requests (via axios).
+   */
+  keepAlive?: boolean;
+
+  /**
+   * When using HTTP KeepAlive, how often to send TCP KeepAlive packets over sockets being kept alive. Default = 1000.
+   * Only relevant if keepAlive is set to true.
+   * Default: 1000 (defaults comes from https agent)
+   */
+  keepAliveMsecs?: number;
+
+  /**
+   * Allows you to provide a custom "signMessage" function, e.g. to use node's much faster createHmac method
+   *
+   * Look in the examples folder for a demonstration on using node's createHmac instead.
+   */
+  customSignMessageFn?: (message: string, secret: string) => Promise<string>;
+
+  /**
+   * Set customFetchFn to use native fetch or a fetch-compatible wrapper instead of axios
+   * (e.g. a Workers fetcher adding an AbortSignal or cache: 'no-store'). Default: axios.
+   * Axios-only settings (networkOptions, adapters, agents, interceptors) are ignored,
+   * except timeout, which uses AbortSignal.timeout() when available.
+   */
+  customFetchFn?: (
+    url: string,
+    init: CustomFetchRequestInit,
+  ) => Promise<CustomFetchResponse>;
+}
+⋮----
+/** Your API key */
+⋮----
+/** Your API secret */
+⋮----
+/**
+   * Use access token instead of sign, if this is provided.
+   * For guidance refer to: https://github.com/tiagosiebler/kucoin-api/issues/2
+   */
+⋮----
+/** Default: false. If true, we'll throw errors if any params are undefined */
+⋮----
+/**
+   * Optionally override API protocol + domain
+   * e.g baseUrl: 'https://api.huobi.pro'
+   **/
+⋮----
+/**
+   * Advanced: force a specific base URL.
+   * - For AWS deployments, use REST_CLIENT_TYPE_ENUM.spotAWS for spot or REST_CLIENT_TYPE_ENUM.futuresAWS for futures.
+   * - If you can't connect to the default futures endpoint (Cloudflare's CDN), you can use REST_CLIENT_TYPE_ENUM.futuresAlt1 to connect to the alternative endpoint (btcgateway.pro). https://www.htx.com/en-us/opend/newApiPages/?id=707
+   */
+⋮----
+/** Default: true. whether to try and post-process request exceptions (and throw them). */
+⋮----
+/**
+   * Enable keep alive for REST API requests (via axios).
+   */
+⋮----
+/**
+   * When using HTTP KeepAlive, how often to send TCP KeepAlive packets over sockets being kept alive. Default = 1000.
+   * Only relevant if keepAlive is set to true.
+   * Default: 1000 (defaults comes from https agent)
+   */
+⋮----
+/**
+   * Allows you to provide a custom "signMessage" function, e.g. to use node's much faster createHmac method
+   *
+   * Look in the examples folder for a demonstration on using node's createHmac instead.
+   */
+⋮----
+/**
+   * Set customFetchFn to use native fetch or a fetch-compatible wrapper instead of axios
+   * (e.g. a Workers fetcher adding an AbortSignal or cache: 'no-store'). Default: axios.
+   * Axios-only settings (networkOptions, adapters, agents, interceptors) are ignored,
+   * except timeout, which uses AbortSignal.timeout() when available.
+   */
+⋮----
+export type GenericAPIResponse<T = any> = Promise<T>;
+⋮----
+export function serializeParams<
+  T extends Record<string, any> | undefined = object,
+>(
+  params: T,
+  strict_validation: boolean | undefined,
+  encodeValues: boolean,
+  prefixWith: string,
+  repeatArrayValuesAsKVPairs: boolean,
+): string
+⋮----
+// Only prefix if there's a value
+⋮----
+export function logInvalidOrderId(
+  orderIdProperty: SpotOrderIdProperty,
+  expectedOrderIdPrefix: string,
+  params: object,
+)
+⋮----
+function getWSAPICustomOrderIdProperties(
+  operation: WSAPISpotOperation | string,
+  wsKey: WsKey,
+): OrderIdProperty[]
+⋮----
+function isOrderParamRecord(value: unknown): value is Record<string, unknown>
+⋮----
+function getOrderParamRecords(params: unknown): Record<string, unknown>[]
+⋮----
+export function requiresWSAPINewCustomOID(
+  request: HTXWSAPIRequest,
+  wsKey: WsKey,
+): boolean
+⋮----
+export function validateWSAPICustomOrderID(
+  request: HTXWSAPIRequest,
+  wsKey: WsKey,
+): void
+⋮----
+function isDerivativesWSAPIOrderPlacementOperation(
+  operation: WSAPIDerivativesOperation | string,
+): boolean
+⋮----
+export function validateWSAPIDerivativesChannelKey(
+  request: HTXWSAPIRequest,
+  wsKey: WsKey,
+): void
+⋮----
+export function isEmptyObject(obj: any, acceptStringIfNotEmpty: boolean)
+⋮----
+export function getRestBaseUrl(
+  restClientOptions: RestClientOptions,
+  restClientType: RestClientType,
+): string
+⋮----
+/**
+ * Iterates to extract pure domain from URL.
+ * https://example.com/v1/endpoint -> example.com
+ */
+export function getBaseDomain(url: string): string
+⋮----
+export function generateNewOrderID(): string
+⋮----
+export function getOrderIdPrefix(): string
+
+================
 File: src/lib/BaseRestClient.ts
 ================
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -18366,6 +18364,7 @@ import {
   APIIDMain,
   APIIDMainKey,
   assertCustomFetchFnParamsSupported,
+  CustomFetchFnResult,
   GenericAPIResponse,
   getBaseDomain,
   getRestBaseUrl,
@@ -18521,7 +18520,9 @@ private async _call(
 ⋮----
 // Build a request and handle signature process
 ⋮----
-// Await outside the response handler so caller-thrown fetch errors stay unchanged.
+const getRequestParams = () =>
+⋮----
+// Await fetch outside the parsing catch so caller-supplied errors retain identity.
 ⋮----
 /**
            * Throw if response contains error (SPOT), e.g:
@@ -18557,7 +18558,7 @@ private async _call(
    */
 parseException(e: any, requestParams: any): unknown
 ⋮----
-// Something happened in setting up the request that triggered an error
+// Something happened in setting up the request that triggered an Error
 ⋮----
 // Preserve non-axios values thrown by response parsing or custom adapters.
 ⋮----
