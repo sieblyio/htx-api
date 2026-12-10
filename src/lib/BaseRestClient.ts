@@ -349,7 +349,7 @@ export abstract class BaseRestClient {
       );
     }
 
-    const getRequestParams = () => ({
+    const loggableRequestContext = {
       method,
       endpoint,
       path,
@@ -363,7 +363,7 @@ export abstract class BaseRestClient {
           APIKey: OMITTED_FROM_ERROR,
         },
       },
-    });
+    };
 
     let request: Promise<CustomFetchFnResult | AxiosResponse>;
     if (typeof this.options.customFetchFn === 'function') {
@@ -393,7 +393,7 @@ export abstract class BaseRestClient {
             response,
             message: `Request failed with status code ${response.status}`,
           },
-          getRequestParams(),
+          loggableRequestContext,
         );
       }
       request = Promise.resolve(response);
@@ -479,7 +479,7 @@ export abstract class BaseRestClient {
 
         throw throwable;
       })
-      .catch((e) => this.parseException(e, getRequestParams()));
+      .catch((e) => this.parseException(e, loggableRequestContext));
   }
 
   /**
