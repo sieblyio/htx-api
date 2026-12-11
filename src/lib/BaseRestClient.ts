@@ -1,5 +1,10 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import axios, { AxiosRequestConfig, AxiosResponse, Method } from 'axios';
+import axios, {
+  AxiosError,
+  AxiosRequestConfig,
+  AxiosResponse,
+  Method,
+} from 'axios';
 
 import {
   configureHttpsKeepAlive,
@@ -9,6 +14,8 @@ import { neverGuard } from './misc-util.js';
 import {
   APIIDMain,
   APIIDMainKey,
+  assertCustomFetchFnParamsSupported,
+  CustomFetchFnResult,
   GenericAPIResponse,
   getBaseDomain,
   getRestBaseUrl,
@@ -16,6 +23,7 @@ import {
   REST_CLIENT_TYPE_ENUM,
   RestClientOptions,
   RestClientType,
+  sendCustomFetchFn,
   serializeParams,
 } from './requestUtils.js';
 import {
@@ -175,18 +183,21 @@ export abstract class BaseRestClient {
       ...restClientOptions,
     };
 
+    const hasCustomFetchFn = typeof this.options.customFetchFn === 'function';
     this.globalRequestOptions = {
       /** in ms == 5 minutes by default */
       timeout: 1000 * 60 * 5,
       /** inject custom request options based on axios specs - see axios docs for more guidance on AxiosRequestConfig: https://github.com/axios/axios#request-config */
-      ...networkOptions,
+      ...(hasCustomFetchFn
+        ? { timeout: networkOptions.timeout ?? 1000 * 60 * 5 }
+        : networkOptions),
       headers: {
         ...DEFAULT_REQUEST_HEADERS,
-        ...networkOptions.headers,
+        ...(hasCustomFetchFn ? undefined : networkOptions.headers),
       },
     };
 
-    if (this.options.keepAlive) {
+    if (this.options.keepAlive && !hasCustomFetchFn) {
       configureHttpsKeepAlive(
         this.globalRequestOptions,
         this.options.keepAliveMsecs,
@@ -316,6 +327,10 @@ export abstract class BaseRestClient {
     // Sanity check to make sure it's only ever prefixed by one forward slash
     const requestUrl = isFullUrl ? endpoint : this.baseUrl + path;
 
+    if (typeof this.options.customFetchFn === 'function') {
+      assertCustomFetchFnParamsSupported(params);
+    }
+
     // Build a request and handle signature process
     const options = await this.buildRequest(
       method,
@@ -334,8 +349,58 @@ export abstract class BaseRestClient {
       );
     }
 
-    // Dispatch request
-    return axios(options)
+    const loggableRequestContext = {
+      method,
+      endpoint,
+      path,
+      requestUrl,
+      params,
+      options: {
+        ...options,
+        url: redactSignedUrl(options.url),
+        headers: {
+          ...options.headers,
+          APIKey: OMITTED_FROM_ERROR,
+        },
+      },
+    };
+
+    let request: Promise<CustomFetchFnResult | AxiosResponse>;
+    if (typeof this.options.customFetchFn === 'function') {
+      const fetchFn = this.options.customFetchFn;
+      const headers: AxiosRequestConfig['headers'] = { ...options.headers };
+      if (
+        options.data !== undefined &&
+        !Object.entries(headers).some(
+          ([key, value]) =>
+            key.toLowerCase() === 'content-type' && value != null,
+        )
+      ) {
+        headers['content-type'] = 'application/json';
+      }
+
+      // Await fetch outside the parsing catch so caller-supplied errors retain identity.
+      const response = await sendCustomFetchFn(fetchFn, {
+        url: axios.getUri({ url: options.url, params: options.params }),
+        method: options.method,
+        headers,
+        data: options.data,
+        timeout: options.timeout,
+      });
+      if (response.status < 200 || response.status >= 300) {
+        this.parseException(
+          {
+            response,
+            message: `Request failed with status code ${response.status}`,
+          },
+          loggableRequestContext,
+        );
+      }
+      request = Promise.resolve(response);
+    } else {
+      request = axios(options);
+    }
+    return request
       .then((response) => {
         const throwable = {
           method,
@@ -414,23 +479,7 @@ export abstract class BaseRestClient {
 
         throw throwable;
       })
-      .catch((e) =>
-        this.parseException(e, {
-          method,
-          endpoint,
-          path,
-          requestUrl,
-          params,
-          options: {
-            ...options,
-            url: redactSignedUrl(options.url),
-            headers: {
-              ...options.headers,
-              APIKey: OMITTED_FROM_ERROR,
-            },
-          },
-        }),
-      );
+      .catch((e) => this.parseException(e, loggableRequestContext));
   }
 
   /**
@@ -441,14 +490,25 @@ export abstract class BaseRestClient {
       throw e;
     }
 
-    // Something happened in setting up the request that triggered an error
+    // Something happened in setting up the request that triggered an Error
     if (!e.response) {
-      if (!e.request) {
+      if (!e.request && e.message) {
         throw e.message;
       }
 
-      // request made but no response received
-      throw e;
+      // Preserve non-axios values thrown by response parsing or custom adapters.
+      if (!axios.isAxiosError(e)) {
+        throw e;
+      }
+
+      // request made but no response received.
+      // Throw a fresh AxiosError so axios.isAxiosError() still holds, without
+      // the original config, request or cause (signed headers, keys, URLs).
+      const redactedError = new AxiosError(redactSignedUrl(e.message), e.code);
+      redactedError.stack = redactSignedUrl(e.stack);
+      throw Object.assign(redactedError, {
+        requestOptions: this.getDiagnosticRequestOptions(),
+      });
     }
 
     // The request was made and the server responded with a status code
@@ -470,6 +530,16 @@ export abstract class BaseRestClient {
         apiPassphrase: OMITTED_FROM_ERROR,
       },
       requestParams,
+    };
+  }
+
+  private getDiagnosticRequestOptions() {
+    // Exclude credentials, URLs, headers, custom signers, and unknown options.
+    return {
+      strictParamValidation: this.options.strictParamValidation,
+      parseExceptions: this.options.parseExceptions,
+      keepAlive: this.options.keepAlive,
+      keepAliveMsecs: this.options.keepAliveMsecs,
     };
   }
 
