@@ -45,7 +45,7 @@
     "axios": "1.21.1",
     "events": "3.3.0",
     "isomorphic-ws": "5.0.0",
-    "ws": "8.23.2"
+    "ws": "8.23.4"
   },
   "devDependencies": {
     "@eslint/compat": "2.1.0",
