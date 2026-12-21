@@ -181,7 +181,9 @@ The SDK provides dedicated REST clients for different trading products:
 - **SpotClient** - for spot trading, margin, earn, sub-accounts, and account operations
 - **FuturesClient** - for linear swap, coin swap, delivery futures, and copy trading operations
 
-Both clients default to HTX's AWS CDN domains for better connectivity. You can override this via `baseUrlKey` in the client options if needed.
+REST and WebSocket clients default to `api-aws.huobi.pro` for Spot and `api.hbdm.com` for Futures. A shared WebSocket client uses both defaults automatically.
+
+[HTX may disable `api.hbdm.vn`](https://www.htx.com/en-us/support/85051737307873) any time after December 30, 2026 at 02:00 UTC. Starting with 1.2.0, the SDK routes Futures to `api.hbdm.com` even with `baseUrlKey: 'futuresAWS'` or `wsEnvironment: 'aws'`. Remove or update any `baseUrl` or `wsUrl` overrides that still point to the old host.
 
 ### Spot Trading
 

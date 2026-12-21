@@ -31,7 +31,7 @@ describe('REST PRIVATE FUTURES WRITE', () => {
   });
 
   describe('private POST without params', () => {
-    // Linear USDT-M openorders (cross + isolated) return HTX 6023 on api.hbdm.vn.
+    // Linear USDT-M openorders (cross + isolated) previously returned HTX 6023.
     // Coin-M perp openorders is the same empty-body POST + signature path / response shape.
     it('should succeed or fail getCoinMPerpOpenOrders with empty body (validates signature)', async () => {
       try {

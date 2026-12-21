@@ -417,8 +417,7 @@ export class FuturesClient extends BaseRestClient {
   private clientOrderIdSeq = 0;
 
   getClientType(): RestClientType {
-    // Deliberately default to the AWS CDN domain for HTX. The non-AWS domain (Cloudflare CDN) has certificate issues at the root certificate authority. HTX is aware.
-    return REST_CLIENT_TYPE_ENUM.futuresAWS;
+    return REST_CLIENT_TYPE_ENUM.futures;
   }
 
   /**

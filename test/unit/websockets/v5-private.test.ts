@@ -44,7 +44,7 @@ describe('V5 private derivatives WebSocket', () => {
     ]);
   });
 
-  it('signs authentication against the V5 endpoint path', async () => {
+  it('signs authentication against the default Futures host and V5 path', async () => {
     const signInputs: string[] = [];
     const client = new TestWebsocketClient({
       apiKey: 'test-key',
@@ -53,7 +53,6 @@ describe('V5 private derivatives WebSocket', () => {
         signInputs.push(message);
         return 'test-signature';
       },
-      wsEnvironment: 'aws',
     });
 
     await expect(
@@ -66,6 +65,6 @@ describe('V5 private derivatives WebSocket', () => {
     });
 
     expect(signInputs).toHaveLength(1);
-    expect(signInputs[0]).toContain('GET\napi.hbdm.vn\n/ws/v5/notification\n');
+    expect(signInputs[0]).toContain('GET\napi.hbdm.com\n/ws/v5/notification\n');
   });
 });
