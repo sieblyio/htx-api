@@ -471,7 +471,7 @@ Private request failures are rejected as JavaScript errors. The SDK includes the
 
 ### 3. Work with the USDT-M Futures REST API
 
-Public USDT-M market data uses the linear-swap methods on `FuturesClient`. Current private account, position, and order state uses HTX's V5 methods. See HTX's [USDT-M API upgrade guidance](https://www.htx.com/support/95034086350701) for the current interface requirements.
+Public USDT-M market data uses the linear-swap methods on `FuturesClient`. Current private account, position, and order state uses HTX's V5 methods. See HTX's [USDT-M API upgrade guidance](https://www.htx.com/en-us/support/65042754281336/) for the current interface requirements.
 
 <!-- siebly:snippet id="futures-rest" -->
 
@@ -1886,7 +1886,7 @@ Use the order ID or client order ID with the matching REST API query, or process
 
 ### Which methods should I use for private USDT-M Futures state?
 
-Use the V5 methods named `getMultiAsset...`, `submitMultiAsset...`, and related V5 position and risk methods. HTX's [USDT-M API upgrade guidance](https://www.htx.com/support/95034086350701) lists the current interface requirements.
+Use the V5 methods named `getMultiAsset...`, `submitMultiAsset...`, and related V5 position and risk methods. HTX's [USDT-M API upgrade guidance](https://www.htx.com/en-us/support/65042754281336/) lists the current interface requirements.
 
 ### What should happen after a private WebSocket reconnect?
 

@@ -26,7 +26,7 @@ async function start() {
     .on('exception', (data) => console.error('exception:', data));
 
   /**
-   * V5 unified private websocket (use this if your account was upgraded to V5):
+   * V5 USDT-M private WebSocket for single-asset and multi-asset collateral modes.
    * wss://api.hbdm.com/ws/v5/notification
    *
    * account needs no extra params.
@@ -51,7 +51,7 @@ async function start() {
    * Legacy USDT-margined linear swap private websocket:
    * wss://api.hbdm.com/linear-swap-notification
    *
-   * Only works for accounts that have NOT migrated to V5 yet.
+   * Upgraded accounts must use derivativesPrivateV5 above.
    */
   // client.subscribe(
   //   [

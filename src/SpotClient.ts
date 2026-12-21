@@ -1051,12 +1051,12 @@ export class SpotClient extends BaseRestClient {
    */
 
   /**
-   * Query Deposit Address
-   *
-   * Query deposit address per chain for a currency. Signature required. Read permission. Rate: 20/2s.
+   * Query the newest deposit address per chain, or up to 50 recent addresses
+   * for a specific chain. Signature required. Read permission. Rate: 20/2s.
    */
   getDepositAddress(params?: {
     currency?: string;
+    chain?: string;
   }): Promise<SpotAPISuccessResponse<SpotDepositAddress[]>> {
     return this.getPrivate('/v2/account/deposit/address', params);
   }

@@ -2316,7 +2316,7 @@ export class FuturesClient extends BaseRestClient {
   /**
    * Get Account Balance
    *
-   * Get information about your Futures account. Applicable to multi-assets collateral mode.
+   * Get V5 USDT-M account balances for single-asset or multi-asset collateral mode.
    * Signature required. Read permission. Rate limit: 144/3s per UID (shared by all altcoins contracts).
    */
   getMultiAssetAccountBalance(): Promise<

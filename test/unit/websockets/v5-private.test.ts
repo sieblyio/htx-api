@@ -21,15 +21,16 @@ class TestWebsocketClient extends WebsocketClient {
 }
 
 describe('V5 private derivatives WebSocket', () => {
-  it('uses the derivatives topic subscription protocol', async () => {
+  it.each([
+    { topic: 'account' },
+    { topic: 'trade', payload: { contract_code: 'BTC-USDT' } },
+    { topic: 'positions', payload: { contract_code: 'BTC-USDT' } },
+  ])('builds a V5 $topic subscription', async (request) => {
     const client = new TestWebsocketClient();
 
     await expect(
       client.buildRequestEvents(WS_KEY_MAP.derivativesPrivateV5, 'subscribe', [
-        {
-          topic: 'trade',
-          payload: { contract_code: 'BTC-USDT' },
-        },
+        request,
       ]),
     ).resolves.toEqual([
       {
@@ -37,8 +38,8 @@ describe('V5 private derivatives WebSocket', () => {
         requestEvent: {
           op: 'sub',
           cid: expect.any(String),
-          topic: 'trade',
-          contract_code: 'BTC-USDT',
+          topic: request.topic,
+          ...request.payload,
         },
       },
     ]);

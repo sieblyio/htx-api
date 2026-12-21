@@ -316,37 +316,29 @@ const ticker = await publicClient.getLinearSwapTicker({
 });
 console.log('Futures Ticker: ', ticker);
 
-// Private API Examples (requires authentication)
+// Private USDT-M Futures calls use V5.
+const balance = await client.getMultiAssetAccountBalance();
+console.log('Futures account balance', balance.data);
 
-// Get cross margin account info
-client
-  .getLinearSwapCrossAccountInfo()
-  .then((accounts) => {
-    console.log('Cross Account Info: ', accounts);
-  })
-  .catch((err) => {
-    console.error('Error: ', err);
-  });
-
-// Submit a cross margin limit order
-client
-  .submitLinearSwapCrossOrder({
+// Enabling this submits a real cross-margin limit order.
+const enableLiveOrders = false;
+if (enableLiveOrders) {
+  const mode = await client.getMultiAssetPositionMode();
+  const order = await client.submitMultiAssetOrder({
     contract_code: 'BTC-USDT',
-    direction: 'buy',
-    volume: 1,
-    lever_rate: 5,
-    order_price_type: 'limit',
-    price: 10000,
-  })
-  .then((result) => {
-    console.log('Limit Order Result: ', JSON.stringify(result, null, 2));
-  })
-  .catch((err) => {
-    console.error('Error: ', err);
+    margin_mode: 'cross',
+    position_side: mode.data.position_mode === 'dual_side' ? 'long' : 'both',
+    side: 'buy',
+    type: 'limit',
+    time_in_force: 'gtc',
+    price: '10000',
+    volume: '1',
   });
+  console.log('Futures order ID', order.data.order_id);
+}
 ```
 
-Accounts already upgraded to the unified V5 account can get error 6023 ("The current API version has expired. Please upgrade to the V5 interface") on legacy USDT-M private calls such as `getLinearSwapCrossAccountInfo` and `submitLinearSwapCrossOrder`. Use the `getMultiAsset*` and `submitMultiAsset*` methods (cancel, update, close, and margin helpers are named the same way). Accounts that are not on the unified V5 account can keep the legacy methods. Those methods stay in the SDK.
+[HTX requires V5 for private USDT-M calls on upgraded accounts](https://www.htx.com/en-us/support/65042754281336/), including both single-asset and multi-asset collateral modes. If a legacy call returns error 6023, check HTX's migration table for a V5 replacement. The SDK uses `MultiAsset` in V5 method names. Public market data calls are unchanged.
 
 See [FuturesClient](./src/FuturesClient.ts) for further information.
 
@@ -482,10 +474,14 @@ wsClient.subscribe(
   WS_KEY_MAP.spotPrivateV2,
 );
 
-// Linear swap private streams
+// V5 USDT-M account updates and BTC-USDT order and position updates
 wsClient.subscribe(
-  ['orders.BTC-USDT', 'accounts.BTC-USDT', 'positions.BTC-USDT'],
-  WS_KEY_MAP.linearSwapPrivate,
+  [
+    'account',
+    { topic: 'trade', payload: { contract_code: 'BTC-USDT' } },
+    { topic: 'positions', payload: { contract_code: 'BTC-USDT' } },
+  ],
+  WS_KEY_MAP.derivativesPrivateV5,
 );
 ```
 

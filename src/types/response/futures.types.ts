@@ -251,6 +251,7 @@ export interface FuturesContractInfo {
   open_type?: number;
   trade_partition?: string;
   labels?: string[];
+  /** @deprecated HTX marks this field as invalid. Use labels for general contract tags. */
   tradfi_labels?: string[];
 }
 
