@@ -23,32 +23,25 @@ export const REST_CLIENT_TYPE_ENUM = {
   spot: 'spot',
   /** Spot AWS */
   spotAWS: 'spotAWS',
-  /**
-   * Futures Cloudflare CDN (default for futures clients)
-   */
+  /** Default Futures host */
   futures: 'futures',
-  /**
-   * Futures
-   *
-   * If you can't connect "https://api.hbdm.com", please use "https://api.btcgateway.pro" for debug purpose. If your server is deployed in AWS, we recommend using "https://api.hbdm.vn".
-   */
+  /** Alternative Futures REST host */
   futuresAlt1: 'futuresAlt1',
-  /**
-   * Futures AWS CDN
-   */
+  /** @deprecated Use futures. Both keys now select api.hbdm.com. */
   futuresAWS: 'futuresAWS',
 } as const;
 
 export type RestClientType =
   (typeof REST_CLIENT_TYPE_ENUM)[keyof typeof REST_CLIENT_TYPE_ENUM];
 
+const FUTURES_REST_URL = 'https://api.hbdm.com';
+
 const htxURLMap = {
   [REST_CLIENT_TYPE_ENUM.spot]: 'https://api.huobi.pro',
   [REST_CLIENT_TYPE_ENUM.spotAWS]: 'https://api-aws.huobi.pro',
-  [REST_CLIENT_TYPE_ENUM.futures]: 'https://api.hbdm.com', // Cloudflare's CDN
-  // If you can't connect "https://api.hbdm.com", please use "https://api.btcgateway.pro" for debug purpose. If your server is deployed in AWS, HTX recommend using "https://api.hbdm.vn".
+  [REST_CLIENT_TYPE_ENUM.futures]: FUTURES_REST_URL,
   [REST_CLIENT_TYPE_ENUM.futuresAlt1]: 'https://api.btcgateway.pro',
-  [REST_CLIENT_TYPE_ENUM.futuresAWS]: 'https://api.hbdm.vn', // AWS's CDN
+  [REST_CLIENT_TYPE_ENUM.futuresAWS]: FUTURES_REST_URL,
 } as const;
 
 export interface CustomFetchRequestInit {
@@ -228,9 +221,9 @@ export interface RestClientOptions {
   baseUrl?: string;
 
   /**
-   * Advanced: force a specific base URL.
-   * - For AWS deployments, use REST_CLIENT_TYPE_ENUM.spotAWS for spot or REST_CLIENT_TYPE_ENUM.futuresAWS for futures.
-   * - If you can't connect to the default futures endpoint (Cloudflare's CDN), you can use REST_CLIENT_TYPE_ENUM.futuresAlt1 to connect to the alternative endpoint (btcgateway.pro). https://www.htx.com/en-us/opend/newApiPages/?id=707
+   * Defaults to 'spotAWS' for Spot and 'futures' for Futures.
+   * The legacy 'futuresAWS' key also uses api.hbdm.com.
+   * Use 'futuresAlt1' for the alternative Futures REST host api.btcgateway.pro.
    */
   baseUrlKey?: RestClientType;
 

@@ -35,9 +35,8 @@ export interface WSClientConfigurableOptions {
   wsUrl?: string;
 
   /**
-   * Switch between the AWS and Standard WebSocket domains. The AWS domain has better connectivity from certain regions. If you have trouble maintaining a stable connection, try switching the domain.
-   *
-   * AWS is used by default. If this field isn't set, but you're setting the baseUrlKey in the embedded restOptions, the WS domain will automatically switch to match the REST domain.
+   * Select the Spot WebSocket host. When omitted, Spot follows restOptions.baseUrlKey
+   * and defaults to 'aws'. Both environments use api.hbdm.com for Futures.
    */
   wsEnvironment?: HtxWSNetwork;
 

@@ -97,7 +97,7 @@ siebly:
         summary: Route topics to the correct Spot or Futures connection.
       - eyebrow: API host
         code: "baseUrlKey or wsEnvironment"
-        summary: Select the standard or AWS API network.
+        summary: Choose a REST host or the Spot WebSocket network.
   coverage:
     heading: What to get right in an HTX integration
     summary: Start with public data, then add credentials, account routing, private state, orders, network configuration, and recovery.
@@ -471,7 +471,7 @@ Private request failures are rejected as JavaScript errors. The SDK includes the
 
 ### 3. Work with the USDT-M Futures REST API
 
-Public USDT-M market data uses the linear-swap methods on `FuturesClient`. Current private account, position, and order state uses HTX's V5 methods. See HTX's [USDT-M API upgrade guidance](https://www.htx.com/support/95034086350701) for the current interface requirements.
+Public USDT-M market data uses the linear-swap methods on `FuturesClient`. Current private account, position, and order state uses HTX's V5 methods. See HTX's [USDT-M API upgrade guidance](https://www.htx.com/en-us/support/65042754281336/) for the current interface requirements.
 
 <!-- siebly:snippet id="futures-rest" -->
 
@@ -1555,21 +1555,20 @@ For Futures recovery, follow the same sequence with V5 account balance, position
 
 <!-- siebly:section id="api-hosts" -->
 
-## Choose standard or AWS API hosts
+## Choose Spot and Futures API hosts
 
-`SpotClient`, `FuturesClient`, and `WebsocketClient` use HTX's AWS hosts by default. The standard hosts remain available through explicit routing options.
+Spot defaults to `api-aws.huobi.pro` and Futures defaults to `api.hbdm.com` for both REST and WebSockets. You can use one `WebsocketClient` for both products without setting `wsEnvironment`.
 
 | Product and network | REST API base URL            | Main WebSocket paths                                           |
 | ------------------- | ---------------------------- | -------------------------------------------------------------- |
 | Spot AWS            | `https://api-aws.huobi.pro`  | `/ws`, `/feed`, `/ws/v2`, `/ws/trade`                          |
 | Spot standard       | `https://api.huobi.pro`      | `/ws`, `/feed`, `/ws/v2`, `/ws/trade`                          |
-| Futures AWS         | `https://api.hbdm.vn`        | `/linear-swap-ws`, `/ws/v5/notification`, `/linear-swap-trade` |
 | Futures standard    | `https://api.hbdm.com`       | `/linear-swap-ws`, `/ws/v5/notification`, `/linear-swap-trade` |
 | Futures alternative | `https://api.btcgateway.pro` | REST API alternative supported by `FuturesClient`              |
 
 Coin-margined delivery, coin-margined perpetual, index, and system connections use product-specific paths on the selected Futures WebSocket host.
 
-Use `baseUrlKey` for the REST API and `wsEnvironment` for WebSockets:
+To use the standard hosts for both products, set `baseUrlKey` for REST and `wsEnvironment` for WebSockets.
 
 <!-- siebly:snippet id="api-host-routing" -->
 
@@ -1625,7 +1624,9 @@ async function main() {
 main();
 ```
 
-For AWS routing, use `baseUrlKey: 'spotAWS'`, `baseUrlKey: 'futuresAWS'`, and `wsEnvironment: 'aws'`. The alternative Futures REST API host uses `baseUrlKey: 'futuresAlt1'`. A WebSocket client also follows `restOptions.baseUrlKey` when `wsEnvironment` is omitted.
+For Spot, `baseUrlKey: 'spotAWS'` and `wsEnvironment: 'aws'` select the AWS host. If you omit `wsEnvironment`, setting `restOptions.baseUrlKey` to `spot`, `futures`, or `futuresAlt1` selects the standard Spot WebSocket host.
+
+Both WebSocket environments use `api.hbdm.com` for Futures. On `FuturesClient`, `getClientType()` now returns `'futures'`. The legacy REST key `futuresAWS` is an alias for `futures`. Use `baseUrlKey: 'futuresAlt1'` for the alternative Futures REST host.
 
 Use `baseUrl` or `wsUrl` only when you need an explicit custom endpoint. Keep that override visible in configuration and deployment logs.
 
@@ -1875,9 +1876,9 @@ Spot methods use lowercase compact symbols such as `btcusdt`. USDT-M Futures met
 
 The [WebSocket key](https://siebly.io/reference/glossary#ws-key) identifies the connection that received an event. It also selects the connection used by `subscribe()`.
 
-### Why does the SDK default to AWS hosts?
+### Do I need to change my Futures host when upgrading from 1.1.0?
 
-HTX documents AWS endpoints for deployments that benefit from that network route. The SDK uses those endpoints by default and provides explicit standard-host options.
+The SDK handles the switch for all built-in routes. [HTX says `api.hbdm.vn` may become unavailable](https://www.htx.com/en-us/support/85051737307873) from December 30, 2026 at 02:00 UTC. If you set `baseUrl` or `wsUrl` to that host, remove the override or replace the hostname with `api.hbdm.com`. Update any network allowlists and custom signers that use the old host.
 
 ### How should I confirm an order?
 
@@ -1885,7 +1886,7 @@ Use the order ID or client order ID with the matching REST API query, or process
 
 ### Which methods should I use for private USDT-M Futures state?
 
-Use the V5 methods named `getMultiAsset...`, `submitMultiAsset...`, and related V5 position and risk methods. HTX's [USDT-M API upgrade guidance](https://www.htx.com/support/95034086350701) lists the current interface requirements.
+Use the V5 methods named `getMultiAsset...`, `submitMultiAsset...`, and related V5 position and risk methods. HTX's [USDT-M API upgrade guidance](https://www.htx.com/en-us/support/65042754281336/) lists the current interface requirements.
 
 ### What should happen after a private WebSocket reconnect?
 

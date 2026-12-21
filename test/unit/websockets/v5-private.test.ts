@@ -21,15 +21,16 @@ class TestWebsocketClient extends WebsocketClient {
 }
 
 describe('V5 private derivatives WebSocket', () => {
-  it('uses the derivatives topic subscription protocol', async () => {
+  it.each([
+    { topic: 'account' },
+    { topic: 'trade', payload: { contract_code: 'BTC-USDT' } },
+    { topic: 'positions', payload: { contract_code: 'BTC-USDT' } },
+  ])('builds a V5 $topic subscription', async (request) => {
     const client = new TestWebsocketClient();
 
     await expect(
       client.buildRequestEvents(WS_KEY_MAP.derivativesPrivateV5, 'subscribe', [
-        {
-          topic: 'trade',
-          payload: { contract_code: 'BTC-USDT' },
-        },
+        request,
       ]),
     ).resolves.toEqual([
       {
@@ -37,14 +38,14 @@ describe('V5 private derivatives WebSocket', () => {
         requestEvent: {
           op: 'sub',
           cid: expect.any(String),
-          topic: 'trade',
-          contract_code: 'BTC-USDT',
+          topic: request.topic,
+          ...request.payload,
         },
       },
     ]);
   });
 
-  it('signs authentication against the V5 endpoint path', async () => {
+  it('signs authentication against the default Futures host and V5 path', async () => {
     const signInputs: string[] = [];
     const client = new TestWebsocketClient({
       apiKey: 'test-key',
@@ -53,7 +54,6 @@ describe('V5 private derivatives WebSocket', () => {
         signInputs.push(message);
         return 'test-signature';
       },
-      wsEnvironment: 'aws',
     });
 
     await expect(
@@ -66,6 +66,6 @@ describe('V5 private derivatives WebSocket', () => {
     });
 
     expect(signInputs).toHaveLength(1);
-    expect(signInputs[0]).toContain('GET\napi.hbdm.vn\n/ws/v5/notification\n');
+    expect(signInputs[0]).toContain('GET\napi.hbdm.com\n/ws/v5/notification\n');
   });
 });

@@ -47,17 +47,20 @@ export type WSOperation = 'subscribe' | 'unsubscribe';
 
 export type HtxWSNetwork = 'standard' | 'aws';
 
+// HTX is retiring the separate AWS domain for Futures.
+const FUTURES_WS_URL = 'wss://api.hbdm.com';
+
 export const WS_BASE_URL_MAP: Record<
   HtxWSNetwork,
   Record<'spot' | 'futures', string>
 > = {
   standard: {
     spot: 'wss://api.huobi.pro',
-    futures: 'wss://api.hbdm.com',
+    futures: FUTURES_WS_URL,
   },
   aws: {
     spot: 'wss://api-aws.huobi.pro',
-    futures: 'wss://api.hbdm.vn',
+    futures: FUTURES_WS_URL,
   },
 };
 

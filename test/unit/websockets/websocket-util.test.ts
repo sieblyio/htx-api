@@ -23,7 +23,7 @@ describe('websocket-util', () => {
         'wss://api.hbdm.com/ws/v5/notification',
       );
       expect(getWsUrl(wsKey, 'aws')).toBe(
-        'wss://api.hbdm.vn/ws/v5/notification',
+        'wss://api.hbdm.com/ws/v5/notification',
       );
       expect(isDerivativesWsKey(wsKey)).toBe(true);
       expect(isPrivateWsKey(wsKey)).toBe(true);

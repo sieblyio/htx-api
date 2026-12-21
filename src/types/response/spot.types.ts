@@ -884,6 +884,10 @@ export interface SpotDepositAddress {
   address: string;
   addressTag: string;
   chain: string;
+  /** Most recent deposit order ID. Omitted if the address has no deposits. */
+  'last-deposit-id'?: number;
+  /** Most recent deposit time in Unix milliseconds. Omitted if the address has no deposits. */
+  'last-deposit-time'?: number;
 }
 
 /** Withdraw quota chain from GET /v2/account/withdraw/quota */

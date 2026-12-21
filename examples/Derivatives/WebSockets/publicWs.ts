@@ -86,7 +86,7 @@ async function start() {
    *
    * Refer to WS_KEY_MAP in the source code for all available WsKey options.
    * USDT-margined linear swap public websocket:
-   * wss://api.hbdm.vn/linear-swap-ws by default.
+   * wss://api.hbdm.com/linear-swap-ws by default.
    */
   client.subscribe(
     [
@@ -100,7 +100,7 @@ async function start() {
 
   /**
    * Coin-margined delivery futures public websocket:
-   * wss://api.hbdm.vn/ws by default.
+   * wss://api.hbdm.com/ws by default.
    */
   client.subscribe(
     [
@@ -113,7 +113,7 @@ async function start() {
 
   /**
    * Coin-margined perpetual swap public websocket:
-   * wss://api.hbdm.vn/swap-ws by default.
+   * wss://api.hbdm.com/swap-ws by default.
    */
   client.subscribe(
     [
@@ -126,7 +126,7 @@ async function start() {
 
   /**
    * Derivatives index/mark/premium index websocket:
-   * wss://api.hbdm.vn/ws_index by default.
+   * wss://api.hbdm.com/ws_index by default.
    *
    * https://www.htx.com/en-us/opend/newApiPages/?id=8cb7cc15-77b5-11ed-9966-0242ac110003
    */
@@ -141,7 +141,7 @@ async function start() {
 
   /**
    * Derivatives system/status websocket:
-   * wss://api.hbdm.vn/center-notification by default.
+   * wss://api.hbdm.com/center-notification by default.
    */
   client.subscribe(
     'public.linear-swap.heartbeat',
