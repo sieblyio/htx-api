@@ -181,7 +181,9 @@ The SDK provides dedicated REST clients for different trading products:
 - **SpotClient** - for spot trading, margin, earn, sub-accounts, and account operations
 - **FuturesClient** - for linear swap, coin swap, delivery futures, and copy trading operations
 
-Both clients default to HTX's AWS CDN domains for better connectivity. You can override this via `baseUrlKey` in the client options if needed.
+REST and WebSocket clients default to `api-aws.huobi.pro` for Spot and `api.hbdm.com` for Futures. A shared WebSocket client uses both defaults automatically.
+
+[HTX may disable `api.hbdm.vn`](https://www.htx.com/en-us/support/85051737307873) any time after December 30, 2026 at 02:00 UTC. Starting with 1.2.0, the SDK routes Futures to `api.hbdm.com` even with `baseUrlKey: 'futuresAWS'` or `wsEnvironment: 'aws'`. Remove or update any `baseUrl` or `wsUrl` overrides that still point to the old host.
 
 ### Spot Trading
 
@@ -314,26 +316,20 @@ const ticker = await publicClient.getLinearSwapTicker({
 });
 console.log('Futures Ticker: ', ticker);
 
-// Private API Examples (requires authentication)
-
-// Get cross margin account info
-client
-  .getLinearSwapCrossAccountInfo()
-  .then((accounts) => {
-    console.log('Cross Account Info: ', accounts);
-  })
-  .catch((err) => {
-    console.error('Error: ', err);
-  });
+// Private USDT-M Futures calls use V5.
+const balance = await client.getMultiAssetAccountBalance();
+console.log('Futures account balance', balance.data);
 
 // Submit a cross margin limit order
 client
-  .submitLinearSwapCrossOrder({
+  .submitMultiAssetOrder({
     contract_code: 'BTC-USDT',
-    direction: 'buy',
-    volume: 1,
-    lever_rate: 5,
-    order_price_type: 'limit',
+    margin_mode: 'cross',
+    position_side: 'both', // Use 'long' for a long position in dual-side mode.
+    side: 'buy',
+    volume: '1',
+    type: 'limit',
+    time_in_force: 'gtc',
     price: 10000,
   })
   .then((result) => {
@@ -344,7 +340,7 @@ client
   });
 ```
 
-Accounts already upgraded to the unified V5 account can get error 6023 ("The current API version has expired. Please upgrade to the V5 interface") on legacy USDT-M private calls such as `getLinearSwapCrossAccountInfo` and `submitLinearSwapCrossOrder`. Use the `getMultiAsset*` and `submitMultiAsset*` methods (cancel, update, close, and margin helpers are named the same way). Accounts that are not on the unified V5 account can keep the legacy methods. Those methods stay in the SDK.
+[HTX requires V5 for private USDT-M calls on upgraded accounts](https://www.htx.com/en-us/support/65042754281336/), including both single-asset and multi-asset collateral modes. If a legacy call returns error 6023, check HTX's migration table for a V5 replacement. The SDK uses `MultiAsset` in V5 method names. Public market data calls are unchanged.
 
 See [FuturesClient](./src/FuturesClient.ts) for further information.
 
@@ -480,10 +476,14 @@ wsClient.subscribe(
   WS_KEY_MAP.spotPrivateV2,
 );
 
-// Linear swap private streams
+// V5 USDT-M account updates and BTC-USDT order and position updates
 wsClient.subscribe(
-  ['orders.BTC-USDT', 'accounts.BTC-USDT', 'positions.BTC-USDT'],
-  WS_KEY_MAP.linearSwapPrivate,
+  [
+    'account',
+    { topic: 'trade', payload: { contract_code: 'BTC-USDT' } },
+    { topic: 'positions', payload: { contract_code: 'BTC-USDT' } },
+  ],
+  WS_KEY_MAP.derivativesPrivateV5,
 );
 ```
 

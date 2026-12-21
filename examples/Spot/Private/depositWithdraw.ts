@@ -14,8 +14,21 @@ const client = new SpotClient({
 
 async function getDepositAddress() {
   try {
-    const depositAddress = await client.getDepositAddress({ currency: 'btc' });
-    console.log('Deposit Address: ', JSON.stringify(depositAddress, null, 2));
+    // Omit chain to get the newest address on each chain.
+    const { data } = await client.getDepositAddress({
+      currency: 'usdt',
+      chain: 'usdterc20',
+    });
+    for (const address of data) {
+      console.log('Deposit address', address.address);
+      if (address['last-deposit-time'] !== undefined) {
+        console.log(
+          'Latest deposit',
+          address['last-deposit-id'],
+          new Date(address['last-deposit-time']).toISOString(),
+        );
+      }
+    }
   } catch (e) {
     console.error('Get deposit address error: ', e);
   }

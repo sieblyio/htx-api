@@ -417,8 +417,7 @@ export class FuturesClient extends BaseRestClient {
   private clientOrderIdSeq = 0;
 
   getClientType(): RestClientType {
-    // Deliberately default to the AWS CDN domain for HTX. The non-AWS domain (Cloudflare CDN) has certificate issues at the root certificate authority. HTX is aware.
-    return REST_CLIENT_TYPE_ENUM.futuresAWS;
+    return REST_CLIENT_TYPE_ENUM.futures;
   }
 
   /**
@@ -2317,7 +2316,7 @@ export class FuturesClient extends BaseRestClient {
   /**
    * Get Account Balance
    *
-   * Get information about your Futures account. Applicable to multi-assets collateral mode.
+   * Get V5 USDT-M account balances for single-asset or multi-asset collateral mode.
    * Signature required. Read permission. Rate limit: 144/3s per UID (shared by all altcoins contracts).
    */
   getMultiAssetAccountBalance(): Promise<

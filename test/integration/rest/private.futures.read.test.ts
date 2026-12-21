@@ -21,6 +21,13 @@ describe('REST PRIVATE FUTURES READ', () => {
   });
 
   describe('private GET without params', () => {
+    it('reads the V5 USDT-M account balance', async () => {
+      const { data } = await rest.getMultiAssetAccountBalance();
+
+      expect(typeof data.state).toBe('string');
+      expect(Array.isArray(data.details)).toBe(true);
+    });
+
     it('should succeed calling getLinearSwapAccountType', async () => {
       try {
         const res = await rest.getLinearSwapAccountType();

@@ -42,7 +42,6 @@ Notes:
 - Files matching patterns in .gitignore are excluded
 - Files matching default ignore patterns are excluded
 - Content has been compressed - code blocks are separated by ⋮---- delimiter
-- Files are sorted by Git change count (files with more changes are at the bottom)
 
 
 ================================================================
@@ -264,29 +263,29 @@ async function start()
    *
    * Refer to WS_KEY_MAP in the source code for all available WsKey options.
    * USDT-margined linear swap public websocket:
-   * wss://api.hbdm.vn/linear-swap-ws by default.
+   * wss://api.hbdm.com/linear-swap-ws by default.
    */
 ⋮----
 /**
    * Coin-margined delivery futures public websocket:
-   * wss://api.hbdm.vn/ws by default.
+   * wss://api.hbdm.com/ws by default.
    */
 ⋮----
 /**
    * Coin-margined perpetual swap public websocket:
-   * wss://api.hbdm.vn/swap-ws by default.
+   * wss://api.hbdm.com/swap-ws by default.
    */
 ⋮----
 /**
    * Derivatives index/mark/premium index websocket:
-   * wss://api.hbdm.vn/ws_index by default.
+   * wss://api.hbdm.com/ws_index by default.
    *
    * https://www.htx.com/en-us/opend/newApiPages/?id=8cb7cc15-77b5-11ed-9966-0242ac110003
    */
 ⋮----
 /**
    * Derivatives system/status websocket:
-   * wss://api.hbdm.vn/center-notification by default.
+   * wss://api.hbdm.com/center-notification by default.
    */
 
 ================
@@ -349,6 +348,8 @@ import { SpotClient } from '../../../src/index.js';
  */
 ⋮----
 async function getDepositAddress()
+⋮----
+// Omit chain to get the newest address on each chain.
 ⋮----
 async function getWithdrawQuota()
 ⋮----
@@ -1793,7 +1794,7 @@ siebly:
         summary: Route topics to the correct Spot or Futures connection.
       - eyebrow: API host
         code: "baseUrlKey or wsEnvironment"
-        summary: Select the standard or AWS API network.
+        summary: Choose a REST host or the Spot WebSocket network.
   coverage:
     heading: What to get right in an HTX integration
     summary: Start with public data, then add credentials, account routing, private state, orders, network configuration, and recovery.
@@ -2167,7 +2168,7 @@ Private request failures are rejected as JavaScript errors. The SDK includes the
 
 ### 3. Work with the USDT-M Futures REST API
 
-Public USDT-M market data uses the linear-swap methods on `FuturesClient`. Current private account, position, and order state uses HTX's V5 methods. See HTX's [USDT-M API upgrade guidance](https://www.htx.com/support/95034086350701) for the current interface requirements.
+Public USDT-M market data uses the linear-swap methods on `FuturesClient`. Current private account, position, and order state uses HTX's V5 methods. See HTX's [USDT-M API upgrade guidance](https://www.htx.com/en-us/support/65042754281336/) for the current interface requirements.
 
 <!-- siebly:snippet id="futures-rest" -->
 
@@ -3251,21 +3252,20 @@ For Futures recovery, follow the same sequence with V5 account balance, position
 
 <!-- siebly:section id="api-hosts" -->
 
-## Choose standard or AWS API hosts
+## Choose Spot and Futures API hosts
 
-`SpotClient`, `FuturesClient`, and `WebsocketClient` use HTX's AWS hosts by default. The standard hosts remain available through explicit routing options.
+Spot defaults to `api-aws.huobi.pro` and Futures defaults to `api.hbdm.com` for both REST and WebSockets. You can use one `WebsocketClient` for both products without setting `wsEnvironment`.
 
 | Product and network | REST API base URL            | Main WebSocket paths                                           |
 | ------------------- | ---------------------------- | -------------------------------------------------------------- |
 | Spot AWS            | `https://api-aws.huobi.pro`  | `/ws`, `/feed`, `/ws/v2`, `/ws/trade`                          |
 | Spot standard       | `https://api.huobi.pro`      | `/ws`, `/feed`, `/ws/v2`, `/ws/trade`                          |
-| Futures AWS         | `https://api.hbdm.vn`        | `/linear-swap-ws`, `/ws/v5/notification`, `/linear-swap-trade` |
 | Futures standard    | `https://api.hbdm.com`       | `/linear-swap-ws`, `/ws/v5/notification`, `/linear-swap-trade` |
 | Futures alternative | `https://api.btcgateway.pro` | REST API alternative supported by `FuturesClient`              |
 
 Coin-margined delivery, coin-margined perpetual, index, and system connections use product-specific paths on the selected Futures WebSocket host.
 
-Use `baseUrlKey` for the REST API and `wsEnvironment` for WebSockets:
+To use the standard hosts for both products, set `baseUrlKey` for REST and `wsEnvironment` for WebSockets.
 
 <!-- siebly:snippet id="api-host-routing" -->
 
@@ -3321,7 +3321,9 @@ async function main() {
 main();
 ```
 
-For AWS routing, use `baseUrlKey: 'spotAWS'`, `baseUrlKey: 'futuresAWS'`, and `wsEnvironment: 'aws'`. The alternative Futures REST API host uses `baseUrlKey: 'futuresAlt1'`. A WebSocket client also follows `restOptions.baseUrlKey` when `wsEnvironment` is omitted.
+For Spot, `baseUrlKey: 'spotAWS'` and `wsEnvironment: 'aws'` select the AWS host. If you omit `wsEnvironment`, setting `restOptions.baseUrlKey` to `spot`, `futures`, or `futuresAlt1` selects the standard Spot WebSocket host.
+
+Both WebSocket environments use `api.hbdm.com` for Futures. On `FuturesClient`, `getClientType()` now returns `'futures'`. The legacy REST key `futuresAWS` is an alias for `futures`. Use `baseUrlKey: 'futuresAlt1'` for the alternative Futures REST host.
 
 Use `baseUrl` or `wsUrl` only when you need an explicit custom endpoint. Keep that override visible in configuration and deployment logs.
 
@@ -3571,9 +3573,9 @@ Spot methods use lowercase compact symbols such as `btcusdt`. USDT-M Futures met
 
 The [WebSocket key](https://siebly.io/reference/glossary#ws-key) identifies the connection that received an event. It also selects the connection used by `subscribe()`.
 
-### Why does the SDK default to AWS hosts?
+### Do I need to change my Futures host when upgrading from 1.1.0?
 
-HTX documents AWS endpoints for deployments that benefit from that network route. The SDK uses those endpoints by default and provides explicit standard-host options.
+The SDK handles the switch for all built-in routes. [HTX says `api.hbdm.vn` may become unavailable](https://www.htx.com/en-us/support/85051737307873) from December 30, 2026 at 02:00 UTC. If you set `baseUrl` or `wsUrl` to that host, remove the override or replace the hostname with `api.hbdm.com`. Update any network allowlists and custom signers that use the old host.
 
 ### How should I confirm an order?
 
@@ -3581,7 +3583,7 @@ Use the order ID or client order ID with the matching REST API query, or process
 
 ### Which methods should I use for private USDT-M Futures state?
 
-Use the V5 methods named `getMultiAsset...`, `submitMultiAsset...`, and related V5 position and risk methods. HTX's [USDT-M API upgrade guidance](https://www.htx.com/support/95034086350701) lists the current interface requirements.
+Use the V5 methods named `getMultiAsset...`, `submitMultiAsset...`, and related V5 position and risk methods. HTX's [USDT-M API upgrade guidance](https://www.htx.com/en-us/support/65042754281336/) lists the current interface requirements.
 
 ### What should happen after a private WebSocket reconnect?
 
@@ -3668,8 +3670,8 @@ async function start()
 // customLogger,// optional: inject custom logger to control logging behavior (e.g. filter out verbose logs, log to file instead of console, etc.)
 ⋮----
 /**
-   * V5 unified private websocket (use this if your account was upgraded to V5):
-   * wss://api.hbdm.vn/ws/v5/notification
+   * V5 USDT-M private WebSocket for single-asset and multi-asset collateral modes.
+   * wss://api.hbdm.com/ws/v5/notification
    *
    * account needs no extra params.
    * trade and positions require contract_code (use '*' for all contracts).
@@ -3677,9 +3679,9 @@ async function start()
 ⋮----
 /**
    * Legacy USDT-margined linear swap private websocket:
-   * wss://api.hbdm.vn/linear-swap-notification
+   * wss://api.hbdm.com/linear-swap-notification
    *
-   * Only works for accounts that have NOT migrated to V5 yet.
+   * Upgraded accounts must use derivativesPrivateV5 above.
    */
 // client.subscribe(
 //   [
@@ -3697,7 +3699,7 @@ async function start()
 ⋮----
 /**
    * Coin-margined perpetual swap private websocket:
-   * wss://api.hbdm.vn/swap-notification by default.
+   * wss://api.hbdm.com/swap-notification by default.
    */
 
 ================
@@ -3985,9 +3987,8 @@ export interface WSClientConfigurableOptions {
   wsUrl?: string;
 
   /**
-   * Switch between the AWS and Standard WebSocket domains. The AWS domain has better connectivity from certain regions. If you have trouble maintaining a stable connection, try switching the domain.
-   *
-   * AWS is used by default. If this field isn't set, but you're setting the baseUrlKey in the embedded restOptions, the WS domain will automatically switch to match the REST domain.
+   * Select the Spot WebSocket host. When omitted, Spot follows restOptions.baseUrlKey
+   * and defaults to 'aws'. Both environments use api.hbdm.com for Futures.
    */
   wsEnvironment?: HtxWSNetwork;
 
@@ -4025,9 +4026,8 @@ export interface WSClientConfigurableOptions {
 /** Delay in milliseconds before respawning the connection */
 ⋮----
 /**
-   * Switch between the AWS and Standard WebSocket domains. The AWS domain has better connectivity from certain regions. If you have trouble maintaining a stable connection, try switching the domain.
-   *
-   * AWS is used by default. If this field isn't set, but you're setting the baseUrlKey in the embedded restOptions, the WS domain will automatically switch to match the REST domain.
+   * Select the Spot WebSocket host. When omitted, Spot follows restOptions.baseUrlKey
+   * and defaults to 'aws'. Both environments use api.hbdm.com for Futures.
    */
 ⋮----
 /**
@@ -9755,6 +9755,8 @@ export type WSOperation = 'subscribe' | 'unsubscribe';
 ⋮----
 export type HtxWSNetwork = 'standard' | 'aws';
 ⋮----
+// HTX is retiring the separate AWS domain for Futures.
+⋮----
 /**
  * Normalised internal format for a request on a topic, with optional parameters.
  *
@@ -12232,7 +12234,15 @@ export interface SpotDepositAddress {
   address: string;
   addressTag: string;
   chain: string;
+  /** Most recent deposit order ID. Omitted if the address has no deposits. */
+  'last-deposit-id'?: number;
+  /** Most recent deposit time in Unix milliseconds. Omitted if the address has no deposits. */
+  'last-deposit-time'?: number;
 }
+⋮----
+/** Most recent deposit order ID. Omitted if the address has no deposits. */
+⋮----
+/** Most recent deposit time in Unix milliseconds. Omitted if the address has no deposits. */
 ⋮----
 /** Withdraw quota chain from GET /v2/account/withdraw/quota */
 export interface SpotWithdrawQuotaChain {
@@ -13571,12 +13581,12 @@ getCrossMarginLimit(params?: {
    */
 ⋮----
 /**
-   * Query Deposit Address
-   *
-   * Query deposit address per chain for a currency. Signature required. Read permission. Rate: 20/2s.
+   * Query the newest deposit address per chain, or up to 50 recent addresses
+   * for a specific chain. Signature required. Read permission. Rate: 20/2s.
    */
 getDepositAddress(params?: {
     currency?: string;
+    chain?: string;
   }): Promise<SpotAPISuccessResponse<SpotDepositAddress[]>>
 ⋮----
 /**
@@ -14292,8 +14302,11 @@ export interface FuturesContractInfo {
   open_type?: number;
   trade_partition?: string;
   labels?: string[];
+  /** @deprecated HTX marks this field as invalid. Use labels for general contract tags. */
   tradfi_labels?: string[];
 }
+⋮----
+/** @deprecated HTX marks this field as invalid. Use labels for general contract tags. */
 ⋮----
 /** Index price item from swap_index. symbol optional (CM Delivery uses symbol). */
 export interface FuturesIndexPrice {
@@ -18072,27 +18085,14 @@ import { WS_KEY_MAP, WsKey } from './websocket/websocket-util.js';
 ⋮----
 /** Spot AWS */
 ⋮----
-/**
-   * Futures Cloudflare CDN (default for futures clients)
-   */
+/** Default Futures host */
 ⋮----
-/**
-   * Futures
-   *
-   * If you can't connect "https://api.hbdm.com", please use "https://api.btcgateway.pro" for debug purpose. If your server is deployed in AWS, we recommend using "https://api.hbdm.vn".
-   */
+/** Alternative Futures REST host */
 ⋮----
-/**
-   * Futures AWS CDN
-   */
+/** @deprecated Use futures. Both keys now select api.hbdm.com. */
 ⋮----
 export type RestClientType =
   (typeof REST_CLIENT_TYPE_ENUM)[keyof typeof REST_CLIENT_TYPE_ENUM];
-⋮----
-[REST_CLIENT_TYPE_ENUM.futures]: 'https://api.hbdm.com', // Cloudflare's CDN
-// If you can't connect "https://api.hbdm.com", please use "https://api.btcgateway.pro" for debug purpose. If your server is deployed in AWS, HTX recommend using "https://api.hbdm.vn".
-⋮----
-[REST_CLIENT_TYPE_ENUM.futuresAWS]: 'https://api.hbdm.vn', // AWS's CDN
 ⋮----
 export interface CustomFetchRequestInit {
   method: string;
@@ -18190,9 +18190,9 @@ export interface RestClientOptions {
   baseUrl?: string;
 
   /**
-   * Advanced: force a specific base URL.
-   * - For AWS deployments, use REST_CLIENT_TYPE_ENUM.spotAWS for spot or REST_CLIENT_TYPE_ENUM.futuresAWS for futures.
-   * - If you can't connect to the default futures endpoint (Cloudflare's CDN), you can use REST_CLIENT_TYPE_ENUM.futuresAlt1 to connect to the alternative endpoint (btcgateway.pro). https://www.htx.com/en-us/opend/newApiPages/?id=707
+   * Defaults to 'spotAWS' for Spot and 'futures' for Futures.
+   * The legacy 'futuresAWS' key also uses api.hbdm.com.
+   * Use 'futuresAlt1' for the alternative Futures REST host api.btcgateway.pro.
    */
   baseUrlKey?: RestClientType;
 
@@ -18249,9 +18249,9 @@ export interface RestClientOptions {
    **/
 ⋮----
 /**
-   * Advanced: force a specific base URL.
-   * - For AWS deployments, use REST_CLIENT_TYPE_ENUM.spotAWS for spot or REST_CLIENT_TYPE_ENUM.futuresAWS for futures.
-   * - If you can't connect to the default futures endpoint (Cloudflare's CDN), you can use REST_CLIENT_TYPE_ENUM.futuresAlt1 to connect to the alternative endpoint (btcgateway.pro). https://www.htx.com/en-us/opend/newApiPages/?id=707
+   * Defaults to 'spotAWS' for Spot and 'futures' for Futures.
+   * The legacy 'futuresAWS' key also uses api.hbdm.com.
+   * Use 'futuresAlt1' for the alternative Futures REST host api.btcgateway.pro.
    */
 ⋮----
 /** Default: true. whether to try and post-process request exceptions (and throw them). */
@@ -18765,8 +18765,6 @@ import { FuturesAPISuccessResponse } from './types/response/shared.types.js';
 export class FuturesClient extends BaseRestClient
 ⋮----
 getClientType(): RestClientType
-⋮----
-// Deliberately default to the AWS CDN domain for HTX. The non-AWS domain (Cloudflare CDN) has certificate issues at the root certificate authority. HTX is aware.
 ⋮----
 /**
    *
@@ -20135,7 +20133,7 @@ updateLinearSwapUnifiedMargin(
 /**
    * Get Account Balance
    *
-   * Get information about your Futures account. Applicable to multi-assets collateral mode.
+   * Get V5 USDT-M account balances for single-asset or multi-asset collateral mode.
    * Signature required. Read permission. Rate limit: 144/3s per UID (shared by all altcoins contracts).
    */
 getMultiAssetAccountBalance(): Promise<
@@ -22772,7 +22770,9 @@ The SDK provides dedicated REST clients for different trading products:
 - **SpotClient** - for spot trading, margin, earn, sub-accounts, and account operations
 - **FuturesClient** - for linear swap, coin swap, delivery futures, and copy trading operations
 
-Both clients default to HTX's AWS CDN domains for better connectivity. You can override this via `baseUrlKey` in the client options if needed.
+REST and WebSocket clients default to `api-aws.huobi.pro` for Spot and `api.hbdm.com` for Futures. A shared WebSocket client uses both defaults automatically.
+
+[HTX may disable `api.hbdm.vn`](https://www.htx.com/en-us/support/85051737307873) any time after December 30, 2026 at 02:00 UTC. Starting with 1.2.0, the SDK routes Futures to `api.hbdm.com` even with `baseUrlKey: 'futuresAWS'` or `wsEnvironment: 'aws'`. Remove or update any `baseUrl` or `wsUrl` overrides that still point to the old host.
 
 ### Spot Trading
 
@@ -22905,26 +22905,20 @@ const ticker = await publicClient.getLinearSwapTicker({
 });
 console.log('Futures Ticker: ', ticker);
 
-// Private API Examples (requires authentication)
-
-// Get cross margin account info
-client
-  .getLinearSwapCrossAccountInfo()
-  .then((accounts) => {
-    console.log('Cross Account Info: ', accounts);
-  })
-  .catch((err) => {
-    console.error('Error: ', err);
-  });
+// Private USDT-M Futures calls use V5.
+const balance = await client.getMultiAssetAccountBalance();
+console.log('Futures account balance', balance.data);
 
 // Submit a cross margin limit order
 client
-  .submitLinearSwapCrossOrder({
+  .submitMultiAssetOrder({
     contract_code: 'BTC-USDT',
-    direction: 'buy',
-    volume: 1,
-    lever_rate: 5,
-    order_price_type: 'limit',
+    margin_mode: 'cross',
+    position_side: 'both', // Use 'long' for a long position in dual-side mode.
+    side: 'buy',
+    volume: '1',
+    type: 'limit',
+    time_in_force: 'gtc',
     price: 10000,
   })
   .then((result) => {
@@ -22935,7 +22929,7 @@ client
   });
 ```
 
-Accounts already upgraded to the unified V5 account can get error 6023 ("The current API version has expired. Please upgrade to the V5 interface") on legacy USDT-M private calls such as `getLinearSwapCrossAccountInfo` and `submitLinearSwapCrossOrder`. Use the `getMultiAsset*` and `submitMultiAsset*` methods (cancel, update, close, and margin helpers are named the same way). Accounts that are not on the unified V5 account can keep the legacy methods. Those methods stay in the SDK.
+[HTX requires V5 for private USDT-M calls on upgraded accounts](https://www.htx.com/en-us/support/65042754281336/), including both single-asset and multi-asset collateral modes. If a legacy call returns error 6023, check HTX's migration table for a V5 replacement. The SDK uses `MultiAsset` in V5 method names. Public market data calls are unchanged.
 
 See [FuturesClient](./src/FuturesClient.ts) for further information.
 
@@ -23071,10 +23065,14 @@ wsClient.subscribe(
   WS_KEY_MAP.spotPrivateV2,
 );
 
-// Linear swap private streams
+// V5 USDT-M account updates and BTC-USDT order and position updates
 wsClient.subscribe(
-  ['orders.BTC-USDT', 'accounts.BTC-USDT', 'positions.BTC-USDT'],
-  WS_KEY_MAP.linearSwapPrivate,
+  [
+    'account',
+    { topic: 'trade', payload: { contract_code: 'BTC-USDT' } },
+    { topic: 'positions', payload: { contract_code: 'BTC-USDT' } },
+  ],
+  WS_KEY_MAP.derivativesPrivateV5,
 );
 ```
 
@@ -23267,7 +23265,7 @@ File: package.json
 ================
 {
   "name": "@siebly/htx-api",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Complete & robust Node.js SDK for HTX (formerly Huobi) REST APIs and WebSockets, with TypeScript & strong end to end tests.",
   "scripts": {
     "clean": "node scripts/clean.mjs",
@@ -23309,16 +23307,16 @@ File: package.json
     "Jerko J (https://github.com/JJ-Cro)"
   ],
   "dependencies": {
-    "axios": "1.20.0",
+    "axios": "1.21.1",
     "events": "3.3.0",
     "isomorphic-ws": "5.0.0",
-    "ws": "8.21.1"
+    "ws": "8.23.4"
   },
   "devDependencies": {
     "@eslint/compat": "2.1.0",
     "@types/jest": "^30.0.0",
     "@types/node": "^24.10.14",
-    "@types/ws": "8.18.1",
+    "@types/ws": "8.18.2",
     "@typescript-eslint/eslint-plugin": "8.70.0",
     "@typescript-eslint/parser": "8.70.0",
     "esbuild": "0.27.2",
@@ -23333,10 +23331,10 @@ File: package.json
   },
   "overrides": {
     "@babel/core": "7.29.6",
-    "brace-expansion@<2": "1.1.21",
-    "brace-expansion@>=2 <3": "2.1.7",
-    "brace-expansion@>=5 <6": "5.0.12",
-    "fast-uri@>=3 <4": "3.1.8",
+    "brace-expansion@<2": "1.1.22",
+    "brace-expansion@>=2 <3": "2.1.8",
+    "brace-expansion@>=5 <6": "5.0.13",
+    "fast-uri@>=3 <4": "3.1.9",
     "form-data": "4.0.6",
     "js-yaml@>=3 <4": "3.15.2",
     "js-yaml@>=4 <5": "4.3.2"
