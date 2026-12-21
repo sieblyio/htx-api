@@ -320,22 +320,24 @@ console.log('Futures Ticker: ', ticker);
 const balance = await client.getMultiAssetAccountBalance();
 console.log('Futures account balance', balance.data);
 
-// Enabling this submits a real cross-margin limit order.
-const enableLiveOrders = false;
-if (enableLiveOrders) {
-  const mode = await client.getMultiAssetPositionMode();
-  const order = await client.submitMultiAssetOrder({
+// Submit a cross margin limit order
+client
+  .submitMultiAssetOrder({
     contract_code: 'BTC-USDT',
     margin_mode: 'cross',
-    position_side: mode.data.position_mode === 'dual_side' ? 'long' : 'both',
+    position_side: 'both', // Use 'long' for a long position in dual-side mode.
     side: 'buy',
+    volume: '1',
     type: 'limit',
     time_in_force: 'gtc',
-    price: '10000',
-    volume: '1',
+    price: 10000,
+  })
+  .then((result) => {
+    console.log('Limit Order Result: ', JSON.stringify(result, null, 2));
+  })
+  .catch((err) => {
+    console.error('Error: ', err);
   });
-  console.log('Futures order ID', order.data.order_id);
-}
 ```
 
 [HTX requires V5 for private USDT-M calls on upgraded accounts](https://www.htx.com/en-us/support/65042754281336/), including both single-asset and multi-asset collateral modes. If a legacy call returns error 6023, check HTX's migration table for a V5 replacement. The SDK uses `MultiAsset` in V5 method names. Public market data calls are unchanged.
