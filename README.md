@@ -89,13 +89,13 @@ Our complete HTX SDK supports all the major JavaScript runtimes. For maximum con
 
 | Runtime                    | Details                                                                                                                                                                                                                                                                                                                                                                                      |
 | -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Backend (trading bots)     | Using [Node.js and JavaScript](https://sieblyio.github.io/docs/htx/environments/node.html), [Node.js and TypeScript](https://sieblyio.github.io/docs/htx/environments/typescript.html), [Bun](https://sieblyio.github.io/docs/htx/environments/bun.html), or [Deno](https://sieblyio.github.io/docs/htx/environments/deno.html). This is the recommendation for algorithmic trading systems. |
-| Frontend / Web Development | Using [React with Vite](https://sieblyio.github.io/docs/htx/environments/react.html) or [Vite with plain JavaScript](https://sieblyio.github.io/docs/htx/environments/vite.html). Display REST and WebSocket prices in the browser.                                                                                                                                                          |
-| Next.js App Router         | Using the [Next.js App Router](https://sieblyio.github.io/docs/htx/environments/next.html) to serve the price from a Route Handler running on Node.js.                                                                                                                                                                                                                                       |
-| Mobile (iOS & Android)     | Using [React Native with Expo for iOS and Android](https://sieblyio.github.io/docs/htx/environments/expo.html). The example guides you to display the current btcusdt price from HTX and stream updates over WebSockets.                                                                                                                                                                     |
-| Cloudflare Workers         | [Cloudflare Workers](https://sieblyio.github.io/docs/htx/environments/cloudflare-workers.html). Return a public price from a Worker, with a separate example for authenticated orders.                                                                                                                                                                                                       |
+| Backend (trading bots)     | Using [Node.js and JavaScript](https://docs.siebly.com/htx/environments/node.html), [Node.js and TypeScript](https://docs.siebly.com/htx/environments/typescript.html), [Bun](https://docs.siebly.com/htx/environments/bun.html), or [Deno](https://docs.siebly.com/htx/environments/deno.html). This is the recommendation for algorithmic trading systems. |
+| Frontend / Web Development | Using [React with Vite](https://docs.siebly.com/htx/environments/react.html) or [Vite with plain JavaScript](https://docs.siebly.com/htx/environments/vite.html). Display REST and WebSocket prices in the browser.                                                                                                                                                          |
+| Next.js App Router         | Using the [Next.js App Router](https://docs.siebly.com/htx/environments/next.html) to serve the price from a Route Handler running on Node.js.                                                                                                                                                                                                                                       |
+| Mobile (iOS & Android)     | Using [React Native with Expo for iOS and Android](https://docs.siebly.com/htx/environments/expo.html). The example guides you to display the current btcusdt price from HTX and stream updates over WebSockets.                                                                                                                                                                     |
+| Cloudflare Workers         | [Cloudflare Workers](https://docs.siebly.com/htx/environments/cloudflare-workers.html). Return a public price from a Worker, with a separate example for authenticated orders.                                                                                                                                                                                                       |
 
-Refer to [runtime setup](https://sieblyio.github.io/docs/htx/compatibility.html) for installation commands, project configuration, and public price examples.
+Refer to [runtime setup](https://docs.siebly.com/htx/compatibility.html) for installation commands, project configuration, and public price examples.
 
 ## Why not raw ws?
 
@@ -148,7 +148,7 @@ Check out our JavaScript/TypeScript/Node.js SDKs & Projects:
 
 ## Documentation
 
-The [HTX SDK documentation](https://sieblyio.github.io/docs/htx/) covers installation, client setup, public market data, authenticated trading, and WebSocket subscriptions.
+The [HTX SDK documentation](https://docs.siebly.com/htx/) covers installation, client setup, public market data, authenticated trading, and WebSocket subscriptions.
 
 Most methods accept JS objects. These can be populated using parameters specified by HTX's API documentation, or check the type definition in each class within this repository.
 
@@ -594,7 +594,7 @@ The npm package includes ES module and CommonJS builds. You do not need a standa
 
 ### Vite and React
 
-Use the [Vite guide](https://sieblyio.github.io/docs/htx/environments/vite.html) or [React guide](https://sieblyio.github.io/docs/htx/environments/react.html) for a complete public market-data project that imports `@siebly/htx-api` from npm.
+Use the [Vite guide](https://docs.siebly.com/htx/environments/vite.html) or [React guide](https://docs.siebly.com/htx/environments/react.html) for a complete public market-data project that imports `@siebly/htx-api` from npm.
 
 Keep the supplied bundler configuration with the example: it provides EventEmitter through the `events` alias and configures dependency optimization for the SDK's browser transport mappings. These browser examples use public HTX market data. Keep API keys and secrets in a secure server-side environment and make authenticated REST calls, private WebSocket subscriptions, and WebSocket API trading calls there.
 
@@ -604,11 +604,11 @@ Use a modern browser with native `WebSocket`, `TextEncoder`, `TextDecoder`, and 
 
 ### Next.js and server-side requests
 
-The [Next.js guide](https://sieblyio.github.io/docs/htx/environments/next.html) runs the SDK in a Node.js Route Handler and returns the result to the frontend. Use this pattern when requests need credentials or cannot be made directly from the browser.
+The [Next.js guide](https://docs.siebly.com/htx/environments/next.html) runs the SDK in a Node.js Route Handler and returns the result to the frontend. Use this pattern when requests need credentials or cannot be made directly from the browser.
 
 ### React Native and Expo
 
-Follow the [Expo guide](https://sieblyio.github.io/docs/htx/environments/expo.html) for its Metro configuration and HTTP polyfills. Browser bundler configuration is not interchangeable with Metro configuration. HTX compressed WebSocket messages require `DecompressionStream`, which the guide does not polyfill; confirm support in your target runtime or relay market data through your backend. The example uses public HTX market data; keep authenticated operations on your server.
+Follow the [Expo guide](https://docs.siebly.com/htx/environments/expo.html) for its Metro configuration and HTTP polyfills. Browser bundler configuration is not interchangeable with Metro configuration. HTX compressed WebSocket messages require `DecompressionStream`, which the guide does not polyfill; confirm support in your target runtime or relay market data through your backend. The example uses public HTX market data; keep authenticated operations on your server.
 
 ### Standalone Webpack bundle
 

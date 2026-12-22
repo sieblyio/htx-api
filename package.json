@@ -99,7 +99,11 @@
     "cryptocurrency",
     "bitcoin",
     "siebly",
-    "siebly.io"
+    "siebly.io",
+    "htx typescript sdk",
+    "htx javascript sdk",
+    "htx sdk",
+    "siebly.com"
   ],
   "funding": {
     "type": "individual",
