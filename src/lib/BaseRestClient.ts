@@ -265,24 +265,30 @@ export abstract class BaseRestClient {
     return !!this.apiAccessToken;
   }
 
-  protected get(endpoint: string, params?: object) {
+  protected get(endpoint: string, params?: object): GenericAPIResponse {
     const isPublicAPI = true;
     // GET only supports params in the query string
     return this._call('GET', endpoint, { query: params }, isPublicAPI);
   }
 
-  protected post(endpoint: string, params?: ParamsInQueryBodyOrHeader) {
+  protected post(
+    endpoint: string,
+    params?: ParamsInQueryBodyOrHeader,
+  ): GenericAPIResponse {
     const isPublicAPI = true;
     return this._call('POST', endpoint, params, isPublicAPI);
   }
 
-  protected getPrivate(endpoint: string, params?: object) {
+  protected getPrivate(endpoint: string, params?: object): GenericAPIResponse {
     const isPublicAPI = false;
     // GET only supports params in the query string
     return this._call('GET', endpoint, { query: params }, isPublicAPI);
   }
 
-  protected postPrivate(endpoint: string, params?: ParamsInQueryBodyOrHeader) {
+  protected postPrivate(
+    endpoint: string,
+    params?: ParamsInQueryBodyOrHeader,
+  ): GenericAPIResponse {
     const isPublicAPI = false;
     return this._call('POST', endpoint, params, isPublicAPI);
   }
@@ -290,18 +296,24 @@ export abstract class BaseRestClient {
   protected deletePrivate(
     endpoint: string,
     params?: ParamsInQueryBodyOrHeader,
-  ) {
+  ): GenericAPIResponse {
     const isPublicAPI = false;
     return this._call('DELETE', endpoint, params, isPublicAPI);
   }
 
-  protected putPrivate(endpoint: string, params?: ParamsInQueryBodyOrHeader) {
+  protected putPrivate(
+    endpoint: string,
+    params?: ParamsInQueryBodyOrHeader,
+  ): GenericAPIResponse {
     const isPublicAPI = false;
     return this._call('PUT', endpoint, params, isPublicAPI);
   }
 
   // protected patchPrivate(endpoint: string, params?: any) {
-  protected patchPrivate(endpoint: string, params?: ParamsInQueryBodyOrHeader) {
+  protected patchPrivate(
+    endpoint: string,
+    params?: ParamsInQueryBodyOrHeader,
+  ): GenericAPIResponse {
     const isPublicAPI = false;
     return this._call('PATCH', endpoint, params, isPublicAPI);
   }
