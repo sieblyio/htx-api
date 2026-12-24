@@ -23265,7 +23265,7 @@ File: package.json
 ================
 {
   "name": "@siebly/htx-api",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Complete & robust Node.js SDK for HTX (formerly Huobi) REST APIs and WebSockets, with TypeScript & strong end to end tests.",
   "scripts": {
     "clean": "node scripts/clean.mjs",
