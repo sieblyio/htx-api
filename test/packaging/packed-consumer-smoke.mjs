@@ -53,7 +53,13 @@ try {
     repoRoot,
     true,
   );
-  const [packResult] = JSON.parse(packOutput);
+  // npm 11 returns an array; npm 12 keys pack results by package name.
+  const parsedPackOutput = JSON.parse(packOutput);
+  const packResults = Array.isArray(parsedPackOutput)
+    ? parsedPackOutput
+    : Object.values(parsedPackOutput);
+  assert.equal(packResults.length, 1, 'Expected exactly one packed package');
+  const [packResult] = packResults;
   assert.equal(
     packResult.name,
     '@siebly/htx-api',
